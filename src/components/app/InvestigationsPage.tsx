@@ -89,7 +89,7 @@ export function InvestigationsPage({
     }
     setReplayNonce((n) => n + 1);
     setStage(1);
-    [220, 500, 780, 1060].forEach((ms, idx) => {
+    [70, 140, 210, 280].forEach((ms, idx) => {
       const id = window.setTimeout(() => setStage(idx + 2), ms);
       timersRef.current.push(id);
     });
@@ -103,9 +103,9 @@ export function InvestigationsPage({
     setSelectedMilestoneId(
       investigation.timeline[investigation.timeline.length - 1]?.id ?? ''
     );
-    runProgressiveReveal();
+    setStage(5);
     return clearTimers;
-  }, [investigation?.investigationId, clearTimers, runProgressiveReveal]);
+  }, [investigation?.investigationId, clearTimers]);
 
   if (!investigation) {
     return (
@@ -198,7 +198,7 @@ export function InvestigationsPage({
         <div
           role="tablist"
           aria-label="Investigation views"
-          className="flex w-full sm:w-auto items-center gap-1 rounded-[4px] border border-[#DDE2DC] bg-[#EFF1EE] p-1 self-start lg:self-end shrink-0"
+          className="flex w-full sm:w-auto items-center gap-1 overflow-x-auto rounded-[4px] border border-[#DDE2DC] bg-[#EFF1EE] p-1 self-start lg:self-end shrink-0"
         >
           {(
             [

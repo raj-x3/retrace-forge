@@ -488,7 +488,7 @@ export function EquipmentRegistryPage({
         </div>
 
         {/* Linked Operational Usage Records */}
-        <section className="rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF]">
+        <section className="min-w-0 overflow-hidden rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF]">
           <div className="flex items-center justify-between gap-3 border-b border-[#DDE2DC] px-5 py-3.5">
             <div>
               <h2 className="font-display text-sm font-semibold text-[#202521]">
@@ -573,9 +573,12 @@ export function EquipmentRegistryPage({
             role="dialog"
             aria-modal="true"
             aria-labelledby="log-usage-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !submitting) setUsageModalOpen(false);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4 backdrop-blur-[1px]"
           >
-            <div className="w-full max-w-lg rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-xl">
+            <div className="retrace-modal-enter w-full max-w-lg rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-xl">
               <div className="flex items-center justify-between border-b border-[#DDE2DC] px-5 py-4">
                 <h2 id="log-usage-title" className="font-display text-base font-semibold text-[#202521]">
                   Log Equipment Usage — {selectedEquipment.equipmentId}
@@ -779,9 +782,12 @@ export function EquipmentRegistryPage({
         role="dialog"
         aria-modal="true"
         aria-labelledby="eq-modal-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !submitting) setModalMode('closed');
+        }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4 backdrop-blur-[1px]"
       >
-        <div className="w-full max-w-lg rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-xl">
+        <div className="retrace-modal-enter w-full max-w-lg rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-xl">
           <div className="flex items-center justify-between border-b border-[#DDE2DC] px-5 py-4">
             <h2 id="eq-modal-title" className="font-display text-base font-semibold text-[#202521]">
               {modalMode === 'register'
@@ -1036,7 +1042,7 @@ export function EquipmentRegistryPage({
         </button>
       </div>
 
-      <section className="rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF]">
+      <section className="min-w-0 overflow-hidden rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF]">
         {/* Search & Calibration Status Filter */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#DDE2DC] px-5 py-4 md:flex-row md:items-center">
           <div className="relative w-full max-w-sm">
@@ -1155,16 +1161,23 @@ export function EquipmentRegistryPage({
                         {eq.isDemoData ? 'Demo seed' : 'Live record'}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 align-top">
-                      <div className="font-medium text-[#202521]">{eq.name}</div>
-                      <div className="mt-0.5 font-mono-tabular text-[11px] text-[#778078]">
+                    <td className="px-5 py-3.5 align-top max-w-[260px]">
+                      <div className="font-medium text-[#202521] truncate" title={eq.name}>
+                        {eq.name}
+                      </div>
+                      <div
+                        className="mt-0.5 font-mono-tabular text-[11px] text-[#778078] truncate"
+                        title={`S/N ${eq.serialNumber} · ${eq.manufacturer}`}
+                      >
                         S/N {eq.serialNumber} · {eq.manufacturer}
                       </div>
                     </td>
                     <td className="px-5 py-3.5 align-top text-[#555F58] whitespace-nowrap">
                       {eq.type}
                     </td>
-                    <td className="px-5 py-3.5 align-top text-[#555F58]">{eq.location}</td>
+                    <td className="px-5 py-3.5 align-top text-[#555F58] max-w-[200px] truncate" title={eq.location}>
+                      {eq.location}
+                    </td>
                     <td className="px-5 py-3.5 align-top font-mono-tabular text-[#555F58] whitespace-nowrap">
                       {eq.lastCalibrationDate}
                     </td>

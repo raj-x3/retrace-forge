@@ -972,8 +972,8 @@ export function drawBenchConsoleScreen(
 
 export function createMicrometerPodScreen(anisotropy = 8): DynamicCanvasScreen {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
+  canvas.width = 512;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -988,24 +988,64 @@ export function drawMicrometerPodScreen(
   readingMm: number,
   isWarning: boolean
 ) {
-  ctx.fillStyle = isWarning ? '#fbf2e6' : '#f7f7f4';
-  ctx.fillRect(0, 0, 256, 128);
-  ctx.strokeStyle = isWarning ? '#a96c20' : '#315b72';
+  const w = 512;
+  const h = 256;
+
+  // Backlit industrial LCD background
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  if (isWarning) {
+    bg.addColorStop(0, '#fcf4e8');
+    bg.addColorStop(1, '#f5e6cf');
+  } else {
+    bg.addColorStop(0, '#eef3ef');
+    bg.addColorStop(1, '#dfe7e2');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle LCD matrix micro-lines
+  ctx.fillStyle = 'rgba(32, 37, 33, 0.025)';
+  for (let y = 0; y < h; y += 4) {
+    ctx.fillRect(0, y, w, 1);
+  }
+
+  // Inner LCD recessed border
+  ctx.strokeStyle = isWarning ? 'rgba(169, 108, 32, 0.45)' : 'rgba(49, 91, 114, 0.35)';
   ctx.lineWidth = 4;
-  ctx.strokeRect(4, 4, 248, 120);
+  ctx.strokeRect(8, 8, w - 16, h - 16);
 
+  // Top status bar
   ctx.fillStyle = isWarning ? '#a96c20' : '#315b72';
-  ctx.font = '600 16px monospace';
+  ctx.font = '700 22px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(isWarning ? 'CAL-014 · DRIFT' : 'CAL-014 · ABS', 16, 30);
+  ctx.fillText(isWarning ? 'ABS · OUT OF TOL' : 'ABS · ZERO/SET', 26, 46);
 
-  ctx.fillStyle = isWarning ? '#a96c20' : '#202521';
-  ctx.font = '700 42px monospace';
-  ctx.fillText(`${readingMm.toFixed(3)}`, 16, 86);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#515a55';
+  ctx.font = '600 20px monospace';
+  ctx.fillText('RES 0.001', w - 26, 46);
 
-  ctx.fillStyle = '#737d76';
+  // Hairline divider
+  ctx.fillStyle = 'rgba(32, 37, 33, 0.12)';
+  ctx.fillRect(26, 62, w - 52, 2);
+
+  // Primary digital readout
+  ctx.textAlign = 'left';
+  ctx.fillStyle = isWarning ? '#8e4d0c' : '#161b18';
+  ctx.font = '700 94px monospace';
+  ctx.fillText(readingMm.toFixed(3), 26, 174);
+
+  ctx.fillStyle = '#515a55';
+  ctx.font = '600 34px monospace';
+  ctx.fillText('mm', 416, 174);
+
+  // Bottom bar
+  ctx.fillStyle = '#515a55';
   ctx.font = '600 18px monospace';
-  ctx.fillText('mm', 194, 86);
+  ctx.fillText('CAL-014 · 25-50mm', 26, 224);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = isWarning ? '#b83c35' : '#347253';
+  ctx.fillText(isWarning ? 'BIAS +0.018' : 'TOL ±0.005', w - 26, 224);
 }
 
 export function createComparatorScreenTexture(anisotropy = 8): THREE.CanvasTexture {
@@ -1889,6 +1929,159 @@ export function createPcTowerFrontTexture(anisotropy = 8): THREE.CanvasTexture {
   ctx.fillStyle = '#334155';
   ctx.fillRect(34, 82, 42, 12);
   ctx.fillRect(88, 82, 42, 12);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Precision T-slotted machined steel platen texture for CMM-03 worktable.
+ */
+export function createMachinedPlatenTextures(anisotropy = 8): PbrTextureSet {
+  const size = 512;
+  const rand = createSeededRandom(9411);
+
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const cCtx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const heightCanvas = document.createElement('canvas');
+  heightCanvas.width = size;
+  heightCanvas.height = size;
+  const hCtx = heightCanvas.getContext('2d')!;
+
+  cCtx.fillStyle = '#8b959e';
+  cCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = 'rgb(76, 76, 76)';
+  rCtx.fillRect(0, 0, size, size);
+  hCtx.fillStyle = 'rgb(185, 185, 185)';
+  hCtx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y += 2) {
+    const shade = Math.floor(134 + rand() * 14);
+    cCtx.fillStyle = `rgba(${shade}, ${shade + 4}, ${shade + 8}, 0.22)`;
+    cCtx.fillRect(0, y, size, 1);
+    const rv = Math.floor(64 + rand() * 26);
+    rCtx.fillStyle = `rgba(${rv}, ${rv}, ${rv}, 0.28)`;
+    rCtx.fillRect(0, y, size, 1);
+  }
+
+  for (let y = 32; y < size; y += 64) {
+    cCtx.fillStyle = '#2c333b';
+    cCtx.fillRect(0, y - 5, size, 10);
+    cCtx.fillStyle = '#b4bdc6';
+    cCtx.fillRect(0, y - 7, size, 2);
+    cCtx.fillRect(0, y + 5, size, 2);
+
+    rCtx.fillStyle = 'rgb(190, 190, 190)';
+    rCtx.fillRect(0, y - 5, size, 10);
+
+    hCtx.fillStyle = 'rgb(30, 30, 30)';
+    hCtx.fillRect(0, y - 5, size, 10);
+  }
+
+  return {
+    map: finalizeTexture(colorCanvas, true, 1, 2, anisotropy),
+    roughnessMap: finalizeTexture(roughCanvas, false, 1, 2, anisotropy),
+    normalMap: heightCanvasToNormalMap(heightCanvas, 2.4, 1, 2, anisotropy),
+  };
+}
+
+/**
+ * Laser-etched metal specification plaque texture for precision instruments.
+ */
+export function createInstrumentSpecPlateTexture(
+  code: string,
+  title: string,
+  spec: string,
+  anisotropy = 8
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 192;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 512, 192);
+  grad.addColorStop(0, '#232930');
+  grad.addColorStop(0.5, '#2d353e');
+  grad.addColorStop(1, '#1d2228');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 192);
+
+  ctx.strokeStyle = '#9aa6b2';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 10, 492, 172);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 38px monospace';
+  ctx.fillText(code, 28, 62);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 22px sans-serif';
+  ctx.fillText(title, 28, 104);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '500 20px monospace';
+  ctx.fillText(spec, 28, 148);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Side-mounted CMM-03 operator HMI display texture.
+ */
+export function createCmmHmiScreenTexture(anisotropy = 8): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#11161c';
+  ctx.fillRect(0, 0, 512, 384);
+
+  ctx.fillStyle = '#19222b';
+  ctx.fillRect(16, 16, 480, 54);
+  ctx.fillStyle = '#6fb0cf';
+  ctx.font = '700 22px monospace';
+  ctx.fillText('CMM-03 · BRIDGE CONTROLLER', 30, 50);
+
+  const axes = [
+    ['X', '+142.840 mm'],
+    ['Y', '+088.115 mm'],
+    ['Z', '-044.205 mm'],
+  ];
+  axes.forEach(([axis, val], idx) => {
+    const y = 94 + idx * 64;
+    ctx.fillStyle = '#182028';
+    ctx.fillRect(16, y, 480, 52);
+    ctx.strokeStyle = '#293744';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, y, 480, 52);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 26px monospace';
+    ctx.fillText(axis, 34, y + 35);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(val, 92, y + 35);
+  });
+
+  ctx.fillStyle = '#152920';
+  ctx.fillRect(16, 304, 480, 56);
+  ctx.fillStyle = '#52b788';
+  ctx.font = '700 20px monospace';
+  ctx.fillText('● PROBE LOCKED · LOGGING 48,120', 32, 339);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

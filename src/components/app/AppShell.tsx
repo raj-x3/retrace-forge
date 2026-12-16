@@ -160,14 +160,14 @@ export function AppShell({
                   role="region"
                   aria-label="Workspace alerts"
                   style={{ transformOrigin: 'top right' }}
-                  className="retrace-inspector-swap absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-lg z-50"
+                  className="retrace-popover-enter absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-lg z-50"
                 >
-                  <div className="flex items-center justify-between border-b border-[#DDE2DC] px-4 py-2.5">
-                    <span className="text-xs font-semibold text-[#202521]">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#DDE2DC] px-4 py-2.5">
+                    <span className="text-xs font-semibold text-[#202521] truncate">
                       Exceptions &amp; Pending Reviews
                     </span>
-                    <span className="font-mono-tabular text-[11px] text-[#778078]">
-                      {pendingItemsCount} items open
+                    <span className="font-mono-tabular text-[11px] text-[#778078] shrink-0">
+                      {pendingItemsCount} {pendingItemsCount === 1 ? 'item' : 'items'} open
                     </span>
                   </div>
                   <div className="max-h-72 overflow-y-auto divide-y divide-[#DDE2DC]">
@@ -182,17 +182,17 @@ export function AppShell({
                         className="w-full px-4 py-3 text-left cursor-pointer transition-colors hover:bg-[#F3F5F2]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono-tabular text-xs font-semibold text-[#B83C35]">
+                          <span className="font-mono-tabular text-xs font-semibold text-[#B83C35] truncate min-w-0">
                             ▲ {eq.equipmentId}
                           </span>
-                          <span className="font-mono-tabular text-[11px] text-[#778078]">
+                          <span className="font-mono-tabular text-[11px] text-[#778078] shrink-0">
                             {eq.lastCalibrationDate}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-xs font-medium text-[#202521]">
+                        <div className="mt-0.5 text-xs font-medium text-[#202521] truncate" title={eq.name}>
                           {eq.name}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#555F58] truncate">
+                        <div className="mt-0.5 text-[11px] text-[#555F58] truncate" title={eq.location}>
                           {eq.location}
                         </div>
                       </button>
@@ -208,14 +208,14 @@ export function AppShell({
                         className="w-full px-4 py-3 text-left cursor-pointer transition-colors hover:bg-[#F3F5F2]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono-tabular text-xs font-semibold text-[#315B72]">
+                          <span className="font-mono-tabular text-xs font-semibold text-[#315B72] truncate min-w-0">
                             {inv.investigationId}
                           </span>
-                          <span className="font-mono-tabular text-[11px] text-[#A96C20]">
+                          <span className="font-mono-tabular text-[11px] text-[#A96C20] shrink-0">
                             {inv.matchingCriteria.matchedRecordCount} matched
                           </span>
                         </div>
-                        <div className="mt-0.5 text-xs text-[#555F58] truncate">
+                        <div className="mt-0.5 text-xs text-[#555F58] truncate" title={inv.title}>
                           {inv.title}
                         </div>
                       </button>
@@ -266,19 +266,36 @@ export function AppShell({
             >
               {NAV_TABS.map((tab) => {
                 const active = activeSection === tab.key;
+                const badgeCount =
+                  tab.key === 'equipment'
+                    ? exceptions.length
+                    : tab.key === 'investigations'
+                      ? pendingItemsCount
+                      : 0;
                 return (
                   <button
                     key={tab.key}
                     type="button"
                     data-testid={`nav-tab-${tab.key}`}
                     onClick={() => onSelectSection(tab.key)}
-                    className={`relative px-3 py-2.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#315B72] ${
+                    className={`relative inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#315B72] ${
                       active
                         ? 'text-[#315B72]'
                         : 'text-[#555F58] hover:text-[#202521]'
                     }`}
                   >
                     <span>{tab.label}</span>
+                    {badgeCount > 0 && (
+                      <span
+                        className={`font-mono-tabular rounded-[3px] px-1.5 py-0.5 text-[10px] leading-none font-semibold ${
+                          tab.key === 'equipment'
+                            ? 'bg-[#FDF1F0] text-[#B83C35]'
+                            : 'bg-[#FAF3E8] text-[#A96C20]'
+                        }`}
+                      >
+                        {badgeCount}
+                      </span>
+                    )}
                     {active && (
                       <span
                         aria-hidden="true"
@@ -300,7 +317,7 @@ export function AppShell({
       </header>
 
       {/* Main Content Container */}
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 md:px-10 md:py-7">
+      <main className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-6 sm:px-6 md:px-10 md:py-7">
         {children}
       </main>
     </div>

@@ -22,6 +22,11 @@
   --status-success: #347253;
   --border-default: #DDE1DC;
   --border-strong: #C7CEC8;
+
+  /* Emil Design Engineering Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html {
@@ -30,6 +35,8 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
 }
 
 body {
@@ -37,6 +44,25 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   overflow-x: clip;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button {
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 .font-display {
@@ -95,16 +121,14 @@ body {
 @keyframes retraceTabEnter {
   from {
     opacity: 0;
-    transform: translate3d(8px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
 .retrace-tab-enter {
-  animation: retraceTabEnter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: retraceTabEnter 140ms var(--ease-out) both;
 }
 
 @keyframes retraceInspectorSwap {
@@ -119,7 +143,37 @@ body {
 }
 
 .retrace-inspector-swap {
-  animation: retraceInspectorSwap 190ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: retraceInspectorSwap 160ms var(--ease-out) both;
+}
+
+@keyframes retraceModalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.retrace-modal-enter {
+  animation: retraceModalEnter 200ms var(--ease-out) both;
+}
+
+@keyframes retracePopoverEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.retrace-popover-enter {
+  animation: retracePopoverEnter 150ms var(--ease-out) both;
 }
 
 @keyframes retraceTimelineLine {
@@ -133,13 +187,13 @@ body {
 
 .retrace-timeline-line {
   transform-origin: top;
-  animation: retraceTimelineLine 650ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: retraceTimelineLine 260ms var(--ease-out) both;
 }
 
 @keyframes retraceTimelineItem {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -148,13 +202,15 @@ body {
 }
 
 .retrace-timeline-item {
-  animation: retraceTimelineItem 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: retraceTimelineItem 200ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .retrace-edge-draw,
   .retrace-tab-enter,
   .retrace-inspector-swap,
+  .retrace-modal-enter,
+  .retrace-popover-enter,
   .retrace-timeline-line,
   .retrace-timeline-item {
     animation: none;

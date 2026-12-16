@@ -8,12 +8,15 @@ import {
   createBrushedMetalTextures,
   createCeilingTileTextures,
   createCleanroomEnvDisplayTexture,
+  createCmmHmiScreenTexture,
   createConcreteWallTextures,
   createContactShadowTexture,
   createDistantBuildingFacadeTexture,
   createExteriorPaverTextures,
   createFloorTileTextures,
   createGraniteTextures,
+  createInstrumentSpecPlateTexture,
+  createMachinedPlatenTextures,
   createMetalCladdingTextures,
   createPaintedEnamelTextures,
   createRubberTextures,
@@ -73,6 +76,14 @@ export function LabArchitecture({
       concrete: createConcreteWallTextures(maxAnisotropy),
       ceiling: createCeilingTileTextures(maxAnisotropy),
       granite: createGraniteTextures(maxAnisotropy),
+      machinedPlaten: createMachinedPlatenTextures(maxAnisotropy),
+      cmmHmi: createCmmHmiScreenTexture(maxAnisotropy),
+      cmmSpecPlate: createInstrumentSpecPlateTexture(
+        'CMM-03',
+        'BRIDGE COORDINATE SYSTEM',
+        'MPE 1.8+L/300 µm · RUBY 0.001 mm',
+        maxAnisotropy
+      ),
       metal: createBrushedMetalTextures(maxAnisotropy),
       enamel: createPaintedEnamelTextures('#f2f4f1', maxAnisotropy),
       rubber: createRubberTextures(maxAnisotropy),
@@ -448,6 +459,37 @@ export function LabArchitecture({
       clearcoat: 0.9,
     });
 
+    const machinedPlatenMat = new THREE.MeshPhysicalMaterial({
+      map: textures.machinedPlaten.map,
+      roughnessMap: textures.machinedPlaten.roughnessMap,
+      normalMap: textures.machinedPlaten.normalMap,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughness: 0.28,
+      metalness: 0.86,
+      anisotropy: 0.65,
+    });
+
+    const cmmHmiMat = new THREE.MeshStandardMaterial({
+      map: textures.cmmHmi,
+      emissiveMap: textures.cmmHmi,
+      emissive: '#ffffff',
+      emissiveIntensity: 0.65,
+      roughness: 0.22,
+      metalness: 0.08,
+    });
+
+    const cmmSpecPlateMat = new THREE.MeshStandardMaterial({
+      map: textures.cmmSpecPlate,
+      roughness: 0.34,
+      metalness: 0.7,
+    });
+
+    const amberElastomerMat = new THREE.MeshStandardMaterial({
+      color: '#c48622',
+      roughness: 0.64,
+      metalness: 0.06,
+    });
+
     const luminaireEmissiveMat = new THREE.MeshStandardMaterial({
       color: '#fff7ea',
       emissive: '#fff2db',
@@ -529,6 +571,10 @@ export function LabArchitecture({
       rubyStylusMat,
       fireRedMat,
       ceramicMasterMat,
+      machinedPlatenMat,
+      cmmHmiMat,
+      cmmSpecPlateMat,
+      amberElastomerMat,
       luminaireEmissiveMat,
       warmTimberMat,
       walnutBoxMat,
@@ -749,6 +795,11 @@ export function LabArchitecture({
       textures.granite.map.dispose();
       textures.granite.roughnessMap.dispose();
       textures.granite.normalMap.dispose();
+      textures.machinedPlaten.map.dispose();
+      textures.machinedPlaten.roughnessMap.dispose();
+      textures.machinedPlaten.normalMap.dispose();
+      textures.cmmHmi.dispose();
+      textures.cmmSpecPlate.dispose();
       textures.metal.roughnessMap.dispose();
       textures.metal.normalMap.dispose();
       textures.enamel.map.dispose();
@@ -1295,26 +1346,68 @@ export function LabArchitecture({
       {/* Upgraded Realistic Bridge CMM-03 Machine in Bay 01 (X = +3.7, Z = +2.2) */}
       <group position={[3.7, 0, 2.2]} rotation={[0, -0.18, 0]}>
         <mesh position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} material={materials.contactShadowMat}>
-          <planeGeometry args={[3.0, 3.1]} />
+          <planeGeometry args={[3.15, 3.25]} />
         </mesh>
+
+        {/* Industrial Bay Floor Safety Striping */}
+        <group position={[0, 0.005, 0]}>
+          <mesh position={[0, 0, 1.38]} material={materials.safetyStripeMat}>
+            <boxGeometry args={[2.76, 0.004, 0.045]} />
+          </mesh>
+          <mesh position={[0, 0, -1.38]} material={materials.safetyStripeMat}>
+            <boxGeometry args={[2.76, 0.004, 0.045]} />
+          </mesh>
+          <mesh position={[-1.36, 0, 0]} material={materials.safetyStripeMat}>
+            <boxGeometry args={[0.045, 0.004, 2.8]} />
+          </mesh>
+          <mesh position={[1.36, 0, 0]} material={materials.safetyStripeMat}>
+            <boxGeometry args={[0.045, 0.004, 2.8]} />
+          </mesh>
+        </group>
+
+        {/* 4 Pneumatic Isolation Feet with Amber Elastomer Pads */}
         {[
           [-0.85, -0.85],
           [0.85, -0.85],
           [-0.85, 0.85],
           [0.85, 0.85],
         ].map(([fx, fz], idx) => (
-          <mesh
-            key={idx}
-            position={[fx, 0, fz]}
-            geometry={geometries.isolationFootGeo}
-            material={materials.castWrinkleMat}
-            castShadow
-          />
+          <group key={idx} position={[fx, 0, fz]}>
+            <mesh position={[0, 0.025, 0]} material={materials.amberElastomerMat} castShadow>
+              <cylinderGeometry args={[0.132, 0.142, 0.05, 24]} />
+            </mesh>
+            <mesh
+              geometry={geometries.isolationFootGeo}
+              material={materials.castWrinkleMat}
+              castShadow
+            />
+          </group>
         ))}
-        <mesh position={[0, 0.68, 0]} geometry={geometries.cmmBedGeo} material={materials.graniteMat} castShadow receiveShadow />
-        <mesh position={[-1.06, 0.68, 0]} material={materials.brushedSteelMat}>
-          <boxGeometry args={[0.04, 0.22, 2.18]} />
+
+        {/* Heavy Diabase Granite Machine Bed + T-Slotted Machined Steel Platen */}
+        <mesh position={[0, 0.67, 0]} geometry={geometries.cmmBedGeo} material={materials.graniteMat} castShadow receiveShadow />
+        <mesh position={[0, 0.802, 0]} material={materials.machinedPlatenMat} castShadow receiveShadow>
+          <boxGeometry args={[1.64, 0.032, 1.88]} />
         </mesh>
+
+        {/* Machined Side Linear Guideway Housings, End-Caps & Bolted Covers */}
+        <mesh position={[-1.06, 0.68, 0]} material={materials.brushedSteelMat} castShadow>
+          <boxGeometry args={[0.06, 0.22, 2.18]} />
+        </mesh>
+        <mesh position={[1.06, 0.68, 0]} material={materials.brushedSteelMat} castShadow>
+          <boxGeometry args={[0.06, 0.22, 2.18]} />
+        </mesh>
+        <mesh position={[0, 0.68, 1.11]} material={materials.darkAnodizedMat} castShadow>
+          <boxGeometry args={[2.18, 0.22, 0.04]} />
+        </mesh>
+        {/* Front Spec Plate & Emergency Stop / Status Module */}
+        <mesh position={[-0.62, 0.68, 1.132]} material={materials.cmmSpecPlateMat}>
+          <planeGeometry args={[0.38, 0.14]} />
+        </mesh>
+        <mesh position={[0.72, 0.68, 1.135]} material={materials.fireRedMat}>
+          <cylinderGeometry args={[0.028, 0.032, 0.028, 18]} />
+        </mesh>
+
         <mesh
           position={[0.88, 0.85, -0.45]}
           rotation={[0, Math.PI / 2, 0]}
@@ -1327,15 +1420,31 @@ export function LabArchitecture({
           geometry={geometries.wayBellowsGeo}
           material={materials.rubberBellowsMat}
         />
+
+        {/* Dual-Column Bridge Gantry + Machined Stiffener Ribs + Top Servo Tie-Rods */}
         <mesh
           position={[0, 0.8, 0.15]}
           geometry={geometries.cmmBridgeGeo}
           material={materials.aerospaceEnamelMat}
           castShadow
         />
-        {/* Linear glass encoder scale & brushed clamping collar across CMM gantry bridge */}
+        {[-0.8, 0.82].map((cx, idx) => (
+          <group key={idx} position={[cx, 1.56, 0.15]}>
+            <mesh material={materials.brushedSteelMat} castShadow>
+              <boxGeometry args={[0.06, 1.44, 0.36]} />
+            </mesh>
+            <mesh position={[0, 0.82, 0]} material={materials.darkAnodizedMat} castShadow>
+              <cylinderGeometry args={[0.075, 0.085, 0.14, 20]} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Linear Glass Encoder Scale & Dual Guide Rails across Gantry */}
         <mesh position={[0, 2.21, 0.326]} material={materials.brushedSteelMat}>
           <boxGeometry args={[1.48, 0.036, 0.014]} />
+        </mesh>
+        <mesh position={[0, 2.13, 0.324]} material={materials.darkAnodizedMat}>
+          <boxGeometry args={[1.48, 0.022, 0.012]} />
         </mesh>
         <mesh position={[-0.78, 0.82, 0.15]} material={materials.darkAnodizedMat} castShadow>
           <boxGeometry args={[0.32, 0.06, 0.42]} />
@@ -1343,8 +1452,24 @@ export function LabArchitecture({
         <mesh position={[0.78, 0.82, 0.15]} material={materials.darkAnodizedMat} castShadow>
           <boxGeometry args={[0.32, 0.06, 0.42]} />
         </mesh>
+
+        {/* Side-Mounted Operator Controller HMI Screen on Left Bridge Column */}
+        <group position={[-0.96, 1.54, 0.34]} rotation={[0, 0.28, 0]}>
+          <mesh material={materials.darkAnodizedMat} castShadow>
+            <boxGeometry args={[0.34, 0.26, 0.036]} />
+          </mesh>
+          <mesh position={[0, 0, 0.019]} material={materials.cmmHmiMat}>
+            <planeGeometry args={[0.3, 0.22]} />
+          </mesh>
+        </group>
+
         <mesh geometry={geometries.dragChainGeo} material={materials.rubberBellowsMat} castShadow />
         <mesh position={[-0.88, 1.05, 0.36]} geometry={geometries.frlGeo} material={materials.brushedSteelMat} castShadow />
+
+        {/* Z-Axis Carriage + Articulated Motorized Probe Head + Ruby Stylus */}
+        <mesh position={[0.12, 2.14, 0.15]} material={materials.brushedSteelMat} castShadow>
+          <boxGeometry args={[0.24, 0.28, 0.38]} />
+        </mesh>
         <mesh
           position={[0.12, 1.98, 0.15]}
           geometry={geometries.probeGeo}
@@ -1354,7 +1479,7 @@ export function LabArchitecture({
         <mesh position={[0.12, 1.39, 0.15]} material={materials.rubyStylusMat}>
           <sphereGeometry args={[0.016, 16, 16]} />
         </mesh>
-        <group position={[-0.78, 0.8, -0.78]}>
+        <group position={[-0.78, 0.82, -0.78]}>
           <mesh position={[0, 0.09, 0]} material={materials.brushedSteelMat} castShadow>
             <cylinderGeometry args={[0.012, 0.018, 0.18, 14]} />
           </mesh>
@@ -1362,7 +1487,7 @@ export function LabArchitecture({
             <sphereGeometry args={[0.025, 20, 20]} />
           </mesh>
         </group>
-        <group position={[0.12, 0.84, 0.15]}>
+        <group position={[0.12, 0.86, 0.15]}>
           <mesh position={[0, -0.02, 0]} material={materials.darkAnodizedMat} receiveShadow>
             <boxGeometry args={[0.62, 0.03, 0.62]} />
           </mesh>

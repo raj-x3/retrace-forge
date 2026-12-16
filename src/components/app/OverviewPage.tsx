@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, AlertTriangle, Plus } from 'lucide-react';
 import {
   CALIBRATION_STATUS_META,
@@ -28,46 +27,11 @@ export function OverviewPage({
   investigations,
   equipment,
   runtime,
-  reducedMotion,
   onOpenInvestigation,
   onOpenEquipment,
   onRecordCalibrationFailure,
   onNavigateEquipment,
 }: OverviewPageProps) {
-  const [animatedMetrics, setAnimatedMetrics] = useState<OverviewMetrics>(metrics);
-  const hasAnimatedRef = useRef(false);
-
-  useEffect(() => {
-    if (reducedMotion || hasAnimatedRef.current) {
-      setAnimatedMetrics(metrics);
-      hasAnimatedRef.current = true;
-      return;
-    }
-    hasAnimatedRef.current = true;
-    const durationMs = 650;
-    const start = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / durationMs);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setAnimatedMetrics({
-        registeredEquipment: Math.round(metrics.registeredEquipment * eased),
-        activeCalibrationExceptions: Math.round(metrics.activeCalibrationExceptions * eased),
-        openInvestigations: Math.round(metrics.openInvestigations * eased),
-        recordsAwaitingReview: Math.round(metrics.recordsAwaitingReview * eased),
-      });
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    frameId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(frameId);
-    };
-  }, [metrics, reducedMotion]);
-
   const exceptions = equipment.filter(
     (e) =>
       e.calibrationStatus === 'outside_tolerance' ||
@@ -115,34 +79,34 @@ export function OverviewPage({
         <div className="grid grid-cols-1 divide-y divide-[#DDE2DC] sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
           <div className="px-5 py-4">
             <div className="font-mono-tabular text-2xl font-semibold tracking-[-0.02em] text-[#202521]">
-              {animatedMetrics.registeredEquipment}
+              {metrics.registeredEquipment}
             </div>
             <div className="mt-1 text-xs text-[#555F58]">Registered equipment</div>
           </div>
 
           <div className="px-5 py-4">
             <div className="font-mono-tabular text-2xl font-semibold tracking-[-0.02em] text-[#B83C35]">
-              {animatedMetrics.activeCalibrationExceptions}
+              {metrics.activeCalibrationExceptions}
             </div>
             <div className="mt-1 text-xs text-[#555F58]">Active calibration exceptions</div>
           </div>
 
           <div className="px-5 py-4">
             <div className="font-mono-tabular text-2xl font-semibold tracking-[-0.02em] text-[#315B72]">
-              {animatedMetrics.openInvestigations}
+              {metrics.openInvestigations}
             </div>
             <div className="mt-1 text-xs text-[#555F58]">Open investigations</div>
           </div>
 
           <div className="flex items-end justify-between gap-3 px-5 py-4">
-            <div>
+            <div className="min-w-0">
               <div className="font-mono-tabular text-2xl font-semibold tracking-[-0.02em] text-[#A96C20]">
-                {animatedMetrics.recordsAwaitingReview}
+                {metrics.recordsAwaitingReview}
               </div>
               <div className="mt-1 text-xs text-[#555F58]">Records awaiting review</div>
             </div>
             {runtime.demoDatasetLoaded && (
-              <span className="font-mono-tabular text-[10px] uppercase tracking-[0.06em] text-[#778078] whitespace-nowrap">
+              <span className="font-mono-tabular text-[10px] uppercase tracking-[0.06em] text-[#778078] whitespace-nowrap shrink-0">
                 Demo dataset
               </span>
             )}
@@ -153,7 +117,7 @@ export function OverviewPage({
       {/* Primary Section: Recent Investigations Table + Equipment Exceptions */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Recent Investigations Table */}
-        <section className="rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF] lg:col-span-8">
+        <section className="min-w-0 overflow-hidden rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF] lg:col-span-8">
           <div className="flex items-center justify-between gap-3 border-b border-[#DDE2DC] px-5 py-3.5">
             <div>
               <h2 className="font-display text-sm font-semibold text-[#202521]">
@@ -184,6 +148,11 @@ export function OverviewPage({
                 {investigations.map((inv) => {
                   const statusMeta = INVESTIGATION_STATUS_META[inv.status];
                   const eq = equipment.find((e) => e.equipmentId === inv.equipmentId);
+                  const totalItems = inv.items.length;
+                  const resolvedItems = inv.items.filter(
+                    (i) => i.status === 'cleared' || i.status === 'quarantined'
+                  ).length;
+                  const pct = totalItems > 0 ? Math.round((resolvedItems / totalItems) * 100) : 0;
                   return (
                     <tr
                       key={inv.investigationId}
@@ -205,11 +174,14 @@ export function OverviewPage({
                           {inv.isDemoData ? 'Demo seed' : 'Live record'}
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 align-top">
+                      <td className="px-5 py-3.5 align-top max-w-[220px]">
                         <div className="font-mono-tabular font-medium text-[#202521]">
                           {inv.equipmentId}
                         </div>
-                        <div className="mt-0.5 text-[#555F58]">
+                        <div
+                          className="mt-0.5 text-[#555F58] truncate"
+                          title={eq?.name ?? 'Registered equipment'}
+                        >
                           {eq?.name ?? 'Registered equipment'}
                         </div>
                       </td>
@@ -217,9 +189,22 @@ export function OverviewPage({
                         {inv.matchingCriteria.discoveryDate}
                       </td>
                       <td className="px-5 py-3.5 align-top font-mono-tabular text-[#202521]">
-                        <span>{inv.matchingCriteria.matchedRecordCount} matched</span>
+                        <div className="flex items-center gap-2">
+                          <span>{inv.matchingCriteria.matchedRecordCount} matched</span>
+                          {totalItems > 0 && (
+                            <span className="text-[11px] text-[#778078]">({pct}% reviewed)</span>
+                          )}
+                        </div>
+                        {totalItems > 0 && (
+                          <div className="mt-1.5 h-1 w-28 overflow-hidden rounded-[2px] bg-[#E8ECE7]">
+                            <div
+                              className="h-full bg-[#315B72] transition-[width] duration-200 ease-out"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        )}
                         {inv.incompleteItemIds.length > 0 && (
-                          <div className="mt-0.5 text-[11px] text-[#A96C20]">
+                          <div className="mt-1 text-[11px] text-[#A96C20]">
                             {inv.incompleteItemIds.length} incomplete evidence
                           </div>
                         )}

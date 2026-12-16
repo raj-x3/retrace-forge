@@ -7,6 +7,7 @@ import {
   getBezierPath,
   Handle,
   MarkerType,
+  MiniMap,
   Position,
   ReactFlow,
   type Edge,
@@ -93,15 +94,16 @@ function RetraceCustomNode({ data }: NodeProps<Node<RetraceNodeData>>) {
       />
 
       <div className={isEquipment ? 'px-4 py-3.5' : 'px-3.5 py-3'}>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 min-w-0">
           <span
-            className={`font-mono-tabular text-[11px] font-semibold tracking-[0.02em] ${
+            className={`font-mono-tabular text-[11px] font-semibold tracking-[0.02em] truncate min-w-0 ${
               isEquipment ? 'text-[#315B72]' : 'text-[#202521]'
             }`}
+            title={record.code}
           >
             {record.code}
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#778078]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#778078] shrink-0 whitespace-nowrap">
             <span aria-hidden="true" className="text-[10px] text-[#54798A]">
               {CATEGORY_GLYPH[record.category]}
             </span>
@@ -109,7 +111,10 @@ function RetraceCustomNode({ data }: NodeProps<Node<RetraceNodeData>>) {
           </span>
         </div>
 
-        <div className="font-display mt-1.5 text-[13.5px] font-semibold leading-[1.3] text-[#202521]">
+        <div
+          className="font-display mt-1.5 text-[13.5px] font-semibold leading-[1.3] text-[#202521] line-clamp-2"
+          title={record.title}
+        >
           {record.title}
         </div>
 
@@ -239,6 +244,9 @@ interface InvestigationGraphWorkspaceProps {
   onSubmitReviewDecision: (input: SubmitReviewDecisionInput) => Promise<void>;
 }
 
+const FIT_VIEW_OPTIONS = { padding: 0.14 } as const;
+const PRO_OPTIONS = { hideAttribution: true } as const;
+
 export function InvestigationGraphWorkspace({
   investigationId,
   equipmentId,
@@ -260,6 +268,8 @@ export function InvestigationGraphWorkspace({
   onReplay,
   onSubmitReviewDecision,
 }: InvestigationGraphWorkspaceProps) {
+  const [categoryFilter, setCategoryFilter] = useState<'all' | NodeCategory>('all');
+
   const activeFocusId = hoveredId ?? focusedId;
 
   const selectedRecord = useMemo(
@@ -302,13 +312,17 @@ export function InvestigationGraphWorkspace({
   }, [activeFocusId, edges]);
 
   const visibleRecordIds = useMemo(() => {
-    if (statusFilter === 'all') return new Set(records.map((r) => r.id));
     return new Set(
       records
-        .filter((r) => r.category === 'equipment' || r.status === statusFilter)
+        .filter((r) => {
+          if (r.category === 'equipment') return true;
+          const statusMatch = statusFilter === 'all' || r.status === statusFilter;
+          const categoryMatch = categoryFilter === 'all' || r.category === categoryFilter;
+          return statusMatch && categoryMatch;
+        })
         .map((r) => r.id)
     );
-  }, [records, statusFilter]);
+  }, [categoryFilter, records, statusFilter]);
 
   const flowNodes: Node<RetraceNodeData>[] = useMemo(() => {
     return records
@@ -454,6 +468,34 @@ export function InvestigationGraphWorkspace({
             ))}
           </div>
 
+          <div
+            role="group"
+            aria-label="Filter graph records by type"
+            className="flex flex-wrap items-center gap-1 rounded-[4px] border border-[#DDE2DC] bg-[#EFF1EE] p-1"
+          >
+            {(
+              [
+                ['all', 'All types'],
+                ['work_order', 'Work orders'],
+                ['batch', 'Batches'],
+                ['test_record', 'Tests'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setCategoryFilter(key)}
+                className={`rounded-[3px] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
+                  categoryFilter === key
+                    ? 'bg-[#202521] text-white'
+                    : 'text-[#555F58] hover:text-[#202521]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           {focusedId && (
             <button
               type="button"
@@ -480,7 +522,7 @@ export function InvestigationGraphWorkspace({
         <div
           data-reveal-block="graph"
           aria-label="Calibration impact relationship graph"
-          className="retrace-flow flex flex-col h-[440px] lg:h-[600px] overflow-hidden rounded-[4px] border border-[#DDE2DC] bg-[#F4F5F1] lg:col-span-8"
+          className="retrace-flow flex min-w-0 w-full flex-col h-[440px] lg:h-[600px] overflow-hidden rounded-[4px] border border-[#DDE2DC] bg-[#F4F5F1] lg:col-span-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2DC] bg-[#FAFBF8] px-4 py-2 text-[11px] text-[#555F58] shrink-0">
             <span className="font-mono-tabular font-medium text-[#315B72]">
@@ -525,10 +567,10 @@ export function InvestigationGraphWorkspace({
               onNodeMouseLeave={() => onHoverNode(null)}
               onPaneClick={onClearFocus}
               fitView
-              fitViewOptions={{ padding: 0.14 }}
+              fitViewOptions={FIT_VIEW_OPTIONS}
               nodesDraggable
               nodesConnectable={false}
-              proOptions={{ hideAttribution: true }}
+              proOptions={PRO_OPTIONS}
             >
               <Background
                 variant={BackgroundVariant.Lines}
@@ -537,6 +579,27 @@ export function InvestigationGraphWorkspace({
                 lineWidth={1}
               />
               <Controls showInteractive={false} />
+              <MiniMap
+                pannable
+                zoomable
+                style={{
+                  backgroundColor: '#FAFBF8',
+                  border: '1px solid #C7CEC8',
+                  borderRadius: 4,
+                  width: 132,
+                  height: 84,
+                }}
+                maskColor="rgba(247, 247, 244, 0.72)"
+                nodeColor={(node) => {
+                  const rec = (node.data as RetraceNodeData | undefined)?.record;
+                  if (!rec) return '#C7CEC8';
+                  if (rec.category === 'equipment') return '#315B72';
+                  if (rec.status === 'quarantined') return '#B83C35';
+                  if (rec.status === 'cleared') return '#347253';
+                  if (rec.status === 'retest_required') return '#315B72';
+                  return '#A96C20';
+                }}
+              />
             </ReactFlow>
           </div>
         </div>
@@ -545,7 +608,7 @@ export function InvestigationGraphWorkspace({
         <aside
           data-reveal-block="inspector"
           aria-label="Evidence panel"
-          className="flex flex-col justify-between rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF] p-5 lg:col-span-4"
+          className="flex min-w-0 flex-col justify-between rounded-[4px] border border-[#DDE2DC] bg-[#FFFFFF] p-5 lg:col-span-4"
         >
           <div key={selectedRecord.id} className="retrace-inspector-swap">
             <div className="border-b border-[#DDE2DC] pb-3.5">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Toaster, toast } from 'sonner';
 import type {
   CreateCalibrationFailureInput,
   CreateJiraIssueInput,
@@ -87,18 +88,35 @@ export function RetraceWorkspaceApp({
     await apiClient.registerEquipment(input);
     const updated = await apiClient.getWorkspaceState();
     setWorkspace(updated);
+    toast.success(`Registered ${input.equipmentId}`, {
+      description: `${input.name} saved to registry.`,
+    });
   };
 
   const handleUpdateEquipment = async (input: RegisterEquipmentInput) => {
     await apiClient.updateEquipment(input);
     const updated = await apiClient.getWorkspaceState();
     setWorkspace(updated);
+    toast.success(`Updated ${input.equipmentId}`, {
+      description: 'Equipment record changes persisted.',
+    });
   };
 
   const handleRecordUsage = async (input: CreateUsageRecordInput) => {
     const res = await apiClient.recordUsage(input);
     const updated = await apiClient.getWorkspaceState();
     setWorkspace(updated);
+    if (res.duplicateDetected) {
+      toast.warning(`Usage logged with duplicate warning`, {
+        description: `Matching record already exists for ${input.equipmentId}.`,
+      });
+    } else if (res.missingEvidence) {
+      toast.warning(`Usage logged — missing evidence flagged`, {
+        description: `Attach source reference to complete audit trail.`,
+      });
+    } else {
+      toast.success(`Usage record logged for ${input.equipmentId}`);
+    }
     return {
       duplicateDetected: res.duplicateDetected,
       missingEvidence: res.missingEvidence,
@@ -110,6 +128,9 @@ export function RetraceWorkspaceApp({
     const updated = await apiClient.getWorkspaceState();
     setWorkspace(updated);
     setSelectedInvestigationId(res.investigation.investigationId);
+    toast.success(`Investigation ${res.investigation.investigationId} created`, {
+      description: `${res.investigation.matchingCriteria.matchedRecordCount} historical usage records matched.`,
+    });
     return res;
   };
 
@@ -117,6 +138,9 @@ export function RetraceWorkspaceApp({
     await apiClient.submitReviewDecision(input);
     const updated = await apiClient.getWorkspaceState();
     setWorkspace(updated);
+    toast.success(`Review decision saved`, {
+      description: `Audit entry recorded for ${input.itemId}.`,
+    });
   };
 
   const handleSearchJira = async (query: string, projectKey: string) => {
@@ -132,6 +156,11 @@ export function RetraceWorkspaceApp({
     if (res.ok) {
       const updated = await apiClient.getWorkspaceState();
       setWorkspace(updated);
+      toast.success(`Linked ${res.issue?.key ?? params.issueKey}`, {
+        description: `Provenance comment appended in Jira.`,
+      });
+    } else {
+      toast.error(res.error ?? 'Failed to link Jira issue');
     }
     return res;
   };
@@ -141,6 +170,11 @@ export function RetraceWorkspaceApp({
     if (res.ok) {
       const updated = await apiClient.getWorkspaceState();
       setWorkspace(updated);
+      toast.success(`Created Jira issue ${res.issue?.key ?? ''}`.trim(), {
+        description: `Verified in project ${input.projectKey}.`,
+      });
+    } else {
+      toast.error(res.error ?? 'Failed to create Jira issue');
     }
     return res;
   };
@@ -153,6 +187,9 @@ export function RetraceWorkspaceApp({
       setSelectedEquipmentId(null);
       setSelectedInvestigationId(fresh.investigations[0]?.investigationId ?? 'INV-044');
       setResetConfirmOpen(false);
+      toast.success('Demonstration dataset restored', {
+        description: 'Live user-created records were preserved.',
+      });
     } finally {
       setResetting(false);
     }
@@ -309,9 +346,12 @@ export function RetraceWorkspaceApp({
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-demo-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !resetting) setResetConfirmOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-md rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] p-6 shadow-xl">
+          <div className="retrace-modal-enter w-full max-w-md rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] p-6 shadow-xl">
             <h2
               id="reset-demo-title"
               className="font-display text-base font-semibold text-[#202521]"
@@ -325,7 +365,7 @@ export function RetraceWorkspaceApp({
               <button
                 type="button"
                 onClick={() => setResetConfirmOpen(false)}
-                className="rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#202521] cursor-pointer hover:bg-[#EFF1EE]"
+                className="rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#202521] cursor-pointer transition-[background-color,transform] duration-150 active:scale-[0.97] hover:bg-[#EFF1EE]"
               >
                 Cancel
               </button>
@@ -333,7 +373,7 @@ export function RetraceWorkspaceApp({
                 type="button"
                 disabled={resetting}
                 onClick={() => void handleConfirmResetDemo()}
-                className="rounded-[4px] bg-[#B83C35] px-4 py-2 text-xs font-semibold text-white cursor-pointer hover:bg-[#992F29] disabled:opacity-60"
+                className="rounded-[4px] bg-[#B83C35] px-4 py-2 text-xs font-semibold text-white cursor-pointer transition-[background-color,transform] duration-150 active:scale-[0.97] hover:bg-[#992F29] disabled:opacity-60"
               >
                 {resetting ? 'Resetting...' : 'Reset demo data'}
               </button>
@@ -341,6 +381,20 @@ export function RetraceWorkspaceApp({
           </div>
         </div>
       )}
+
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: '#FFFFFF',
+            border: '1px solid #C7CEC8',
+            color: '#202521',
+            borderRadius: '4px',
+            fontFamily: 'var(--font-sans)',
+            fontSize: '12px',
+          },
+        }}
+      />
     </>
   );
 }

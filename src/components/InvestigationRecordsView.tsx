@@ -292,7 +292,9 @@ export function InvestigationRecordsView({
                         {rec.usageId}
                       </span>
                     </div>
-                    <div className="mt-0.5 font-medium text-[#202521]">{rec.title}</div>
+                    <div className="mt-0.5 max-w-[320px] font-medium text-[#202521] line-clamp-2" title={rec.title}>
+                      {rec.title}
+                    </div>
                     {rec.incompleteData && (
                       <div className="mt-0.5 text-[11px] font-medium text-[#A96C20]">
                         ▲ Incomplete source evidence
@@ -328,7 +330,7 @@ export function InvestigationRecordsView({
                     <button
                       type="button"
                       onClick={() => openReviewModal(rec)}
-                      className="rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#202521] cursor-pointer hover:border-[#315B72] hover:bg-[#EAF1F4] hover:text-[#315B72]"
+                      className="rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#202521] cursor-pointer transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] hover:border-[#315B72] hover:bg-[#EAF1F4] hover:text-[#315B72]"
                     >
                       Review
                     </button>
@@ -352,7 +354,7 @@ export function InvestigationRecordsView({
         <span className="font-mono-tabular">
           Showing {filteredAndSortedItems.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
           {Math.min(safePage * PAGE_SIZE, filteredAndSortedItems.length)} of{' '}
-          {filteredAndSortedItems.length} record(s)
+          {filteredAndSortedItems.length} {filteredAndSortedItems.length === 1 ? 'record' : 'records'}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -385,9 +387,12 @@ export function InvestigationRecordsView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="record-review-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setReviewItem(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#202521]/40 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-md rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-xl">
+          <div className="retrace-modal-enter w-full max-w-md rounded-[4px] border border-[#C8D0C9] bg-[#FFFFFF] shadow-xl">
             <div className="flex items-center justify-between border-b border-[#DDE2DC] px-5 py-4">
               <div>
                 <h3

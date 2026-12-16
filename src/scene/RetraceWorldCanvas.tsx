@@ -78,22 +78,32 @@ function createArchitecturalLabEnvScene(): {
   envScene.add(sky);
   disposables.push(skyMat);
 
-  const windowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.1, 3.25) });
+  const windowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 3.55, 3.75) });
   disposables.push(windowMat);
-  for (let z = -8; z <= 8; z += 4) {
+  for (let z = -12; z <= 10; z += 3.6) {
     const win = new THREE.Mesh(boxGeo, windowMat);
-    win.position.set(-10, 2.2, z);
-    win.scale.set(0.2, 4.2, 2.8);
+    win.position.set(-10, 2.5, z);
+    win.scale.set(0.2, 4.4, 2.6);
     envScene.add(win);
   }
 
-  const trofferMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.9, 2.88, 2.82) });
+  // Opposite clerestory reflection strip for balanced metallic highlights on both sides of CAL-014 & CMM-03
+  const eastWindowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.3, 2.45) });
+  disposables.push(eastWindowMat);
+  for (let z = -10; z <= 8; z += 4.5) {
+    const eWin = new THREE.Mesh(boxGeo, eastWindowMat);
+    eWin.position.set(10, 3.4, z);
+    eWin.scale.set(0.2, 2.4, 2.8);
+    envScene.add(eWin);
+  }
+
+  const trofferMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.1, 3.05, 2.95) });
   disposables.push(trofferMat);
-  for (const x of [-3.6, 3.6]) {
-    for (let z = -9; z <= 9; z += 4.5) {
+  for (const x of [-3.6, 0, 3.6]) {
+    for (let z = -10; z <= 10; z += 4.2) {
       const strip = new THREE.Mesh(boxGeo, trofferMat);
       strip.position.set(x, 6.2, z);
-      strip.scale.set(0.35, 0.15, 2.6);
+      strip.scale.set(0.32, 0.14, 2.8);
       envScene.add(strip);
     }
   }
@@ -144,7 +154,7 @@ function EnvironmentAndRig({
     const archEnv = createArchitecturalLabEnvScene();
     const envTarget = pmrem.fromScene(archEnv.scene, 0.032);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.72;
+    scene.environmentIntensity = 0.84;
 
     archEnv.dispose();
     pmrem.dispose();

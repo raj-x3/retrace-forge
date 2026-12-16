@@ -13,11 +13,13 @@ import {
   createFabricWeaveTextures,
   createFlightCaseTextures,
   createGraniteTextures,
+  createInstrumentSpecPlateTexture,
   createKnurlingTextures,
   createMasterRingFaceTexture,
   createMicrometerPodScreen,
   createMicrometerSleeveTexture,
   createPaperWorkOrderTexture,
+  createRubberTextures,
   createWoodGrainTextures,
   createWovenMeshTextures,
   drawBenchConsoleScreen,
@@ -60,6 +62,7 @@ export function CalibrationBenchHero({
       granite: createGraniteTextures(maxAnisotropy),
       metal: createBrushedMetalTextures(maxAnisotropy),
       knurling: createKnurlingTextures(maxAnisotropy),
+      rubber: createRubberTextures(maxAnisotropy),
       walnut: createWoodGrainTextures(maxAnisotropy, 'walnut'),
       fabric: createFabricWeaveTextures(maxAnisotropy),
       esd: createEsdMatTextures(maxAnisotropy),
@@ -67,6 +70,12 @@ export function CalibrationBenchHero({
       bottleLabel: createBottleLabelTexture(maxAnisotropy),
       baizeWeave: createWovenMeshTextures('#1c4234', '#265845', maxAnisotropy),
       sleeveScale: createMicrometerSleeveTexture(maxAnisotropy),
+      specPlate: createInstrumentSpecPlateTexture(
+        'CAL-014',
+        'DIGITAL BORE MICROMETER',
+        '25–50 mm · RES 0.001 mm · ISO 3611',
+        maxAnisotropy
+      ),
       dial: createDialGaugeTexture(maxAnisotropy),
       ringFace: createMasterRingFaceTexture(maxAnisotropy),
       calCert: createPaperWorkOrderTexture(
@@ -250,12 +259,14 @@ export function CalibrationBenchHero({
     const bottleGeo = new THREE.LatheGeometry(bottlePts, 20);
 
     // Rounded chamfered boxes for realistic rim highlights
-    const granitePlateGeo = new RoundedBoxGeometry(2.6, 0.18, 1.3, 3, 0.014);
+    const granitePlateGeo = new RoundedBoxGeometry(2.6, 0.16, 1.3, 3, 0.014);
+    const stainlessTopGeo = new RoundedBoxGeometry(2.48, 0.024, 1.18, 3, 0.006);
     const subFrameGeo = new RoundedBoxGeometry(2.32, 0.08, 1.05, 2, 0.008);
     const flightCaseGeo = new RoundedBoxGeometry(0.56, 0.18, 0.42, 3, 0.018);
     const esdMatGeo = new RoundedBoxGeometry(2.1, 0.016, 0.72, 2, 0.005);
-    const gripPadGeo = new RoundedBoxGeometry(0.065, 0.085, 0.034, 2, 0.005);
-    const podHousingGeo = new RoundedBoxGeometry(0.114, 0.056, 0.032, 2, 0.005);
+    const gripPadGeo = new RoundedBoxGeometry(0.068, 0.088, 0.036, 2, 0.006);
+    const podHousingGeo = new RoundedBoxGeometry(0.126, 0.066, 0.034, 3, 0.006);
+    const standFlangeGeo = new RoundedBoxGeometry(0.18, 0.014, 0.145, 2, 0.004);
     const dialBaseGeo = new RoundedBoxGeometry(0.145, 0.064, 0.115, 3, 0.006);
     const clampBlockGeo = new RoundedBoxGeometry(0.042, 0.042, 0.042, 2, 0.004);
     const walnutBaseGeo = new RoundedBoxGeometry(0.34, 0.048, 0.22, 3, 0.005);
@@ -275,11 +286,13 @@ export function CalibrationBenchHero({
       beaconDomeGeo,
       bottleGeo,
       granitePlateGeo,
+      stainlessTopGeo,
       subFrameGeo,
       flightCaseGeo,
       esdMatGeo,
       gripPadGeo,
       podHousingGeo,
+      standFlangeGeo,
       dialBaseGeo,
       clampBlockGeo,
       walnutBaseGeo,
@@ -344,6 +357,33 @@ export function CalibrationBenchHero({
       roughness: 0.22,
       metalness: 0.78,
     });
+
+    const specPlateMat = new THREE.MeshStandardMaterial({
+      map: textures.specPlate,
+      roughness: 0.3,
+      metalness: 0.72,
+    });
+
+    const rubberMat = new THREE.MeshStandardMaterial({
+      color: '#1b2026',
+      roughnessMap: textures.rubber.roughnessMap,
+      normalMap: textures.rubber.normalMap,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughness: 0.88,
+      metalness: 0.04,
+    });
+
+    const brushedBenchMat = new THREE.MeshPhysicalMaterial({
+      color: '#c7d0d8',
+      roughnessMap: textures.metal.roughnessMap,
+      normalMap: textures.metal.normalMap,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.24,
+      metalness: 0.9,
+      anisotropy: 0.85,
+      clearcoat: 0.12,
+    });
+    applyMachinedMetalShader(brushedBenchMat, 140);
 
     const brassMat = new THREE.MeshPhysicalMaterial({
       color: '#cfa858',
@@ -470,6 +510,9 @@ export function CalibrationBenchHero({
       satinChromeMat,
       knurledChromeMat,
       sleeveScaleMat,
+      specPlateMat,
+      rubberMat,
+      brushedBenchMat,
       brassMat,
       ringFaceMat,
       walnutMat,
@@ -552,6 +595,9 @@ export function CalibrationBenchHero({
       textures.baizeWeave.roughnessMap.dispose();
       textures.baizeWeave.normalMap.dispose();
       textures.sleeveScale.dispose();
+      textures.specPlate.dispose();
+      textures.rubber.roughnessMap.dispose();
+      textures.rubber.normalMap.dispose();
       textures.dial.dispose();
       textures.ringFace.dispose();
       textures.calCert.dispose();
@@ -692,10 +738,11 @@ export function CalibrationBenchHero({
           ))}
         </group>
 
-        {/* Chamfered Heavy Diabase Granite Surface Plate */}
-        <mesh position={[0, 0.83, 0]} geometry={geometries.granitePlateGeo} material={materials.graniteMat} castShadow receiveShadow />
+        {/* Chamfered Heavy Diabase Granite Surface Plate + Precision Brushed Stainless Top */}
+        <mesh position={[0, 0.82, 0]} geometry={geometries.granitePlateGeo} material={materials.graniteMat} castShadow receiveShadow />
+        <mesh position={[0, 0.908, 0]} geometry={geometries.stainlessTopGeo} material={materials.brushedBenchMat} castShadow receiveShadow />
 
-        {/* Stainless Edge Trim Bumper & Brass Calibration Plaque */}
+        {/* Stainless Edge Trim Bumper & Etched Asset Plaque */}
         <mesh position={[0, 0.83, 0.655]} material={materials.darkFrameMat}>
           <boxGeometry args={[2.62, 0.04, 0.02]} />
         </mesh>
@@ -709,15 +756,42 @@ export function CalibrationBenchHero({
         <cylinderGeometry args={[0.0045, 0.0045, 0.006, 10]} />
       </instancedMesh>
 
+      {/* Left Reference Granite Blocks & Stepped Stainless Master Ring Gauges (Bay 02) */}
+      <group position={[-0.29, 0.92, -5.66]}>
+        <mesh position={[0, 0.045, 0]} material={materials.graniteMat} castShadow receiveShadow>
+          <boxGeometry args={[0.09, 0.09, 0.085]} />
+        </mesh>
+        <mesh position={[-0.08, 0.032, 0.02]} material={materials.graniteMat} castShadow receiveShadow>
+          <boxGeometry args={[0.064, 0.064, 0.064]} />
+        </mesh>
+        <mesh position={[-0.175, 0.024, 0.05]} material={materials.satinChromeMat} castShadow>
+          <cylinderGeometry args={[0.038, 0.038, 0.048, 28]} />
+        </mesh>
+        <mesh position={[-0.175, 0.049, 0.05]} material={materials.darkFrameMat}>
+          <cylinderGeometry args={[0.022, 0.022, 0.004, 24]} />
+        </mesh>
+      </group>
+
       {/* HERO INSTRUMENT: CAL-014 Digital Bore Micrometer Assembly */}
       <group position={[0.02, 0.92, -5.75]}>
         <mesh position={[0, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]} material={materials.contactShadowMat}>
           <planeGeometry args={[0.56, 0.34]} />
         </mesh>
 
-        {/* Cast-Iron Pebble-Wrinkle Tilting Micrometer Stand + Brass Clamping Thumbscrew */}
-        <mesh position={[-0.08, 0.0, 0]} geometry={geometries.standGeo} material={materials.castWrinkleMat} castShadow receiveShadow />
-        <mesh position={[-0.08, 0.062, 0.066]} rotation={[Math.PI / 2, 0, 0]} material={materials.knurledChromeMat} castShadow>
+        {/* Precision Black-Anodized V-Block Stand + Beveled Base Flange + Socket Bolts + Knurled Clamp */}
+        <mesh position={[-0.08, 0.007, 0]} geometry={geometries.standFlangeGeo} material={materials.darkFrameMat} castShadow receiveShadow />
+        {[
+          [-0.15, 0.015, -0.055],
+          [-0.01, 0.015, -0.055],
+          [-0.15, 0.015, 0.055],
+          [-0.01, 0.015, 0.055],
+        ].map(([bx, by, bz], idx) => (
+          <mesh key={idx} position={[bx, by, bz]} material={materials.satinChromeMat}>
+            <cylinderGeometry args={[0.005, 0.005, 0.006, 10]} />
+          </mesh>
+        ))}
+        <mesh position={[-0.08, 0.008, 0]} geometry={geometries.standGeo} material={materials.castWrinkleMat} castShadow receiveShadow />
+        <mesh position={[-0.08, 0.066, 0.066]} rotation={[Math.PI / 2, 0, 0]} material={materials.knurledChromeMat} castShadow>
           <cylinderGeometry args={[0.015, 0.015, 0.024, 18]} />
         </mesh>
         <mesh position={[-0.08, 0.075, -0.056]} material={materials.brassMat} castShadow>
@@ -737,15 +811,22 @@ export function CalibrationBenchHero({
           material={materials.darkFrameMat}
         />
 
-        {/* Thermal-Insulating Polymer Grip Pads & Brass Asset Badge */}
-        <mesh position={[-0.175, 0.145, 0]} geometry={geometries.gripPadGeo} material={materials.darkFrameMat} castShadow />
-        <mesh position={[-0.175, 0.145, 0.018]} material={materials.brassMat}>
-          <boxGeometry args={[0.044, 0.022, 0.004]} />
+        {/* Thermal-Insulating Rubber Grip Pads & Laser-Etched CAL-014 Spec Plate */}
+        <mesh position={[-0.175, 0.145, 0]} geometry={geometries.gripPadGeo} material={materials.rubberMat} castShadow />
+        <mesh position={[-0.175, 0.145, 0.019]} material={materials.specPlateMat}>
+          <planeGeometry args={[0.052, 0.024]} />
         </mesh>
 
-        {/* Hardened Carbide Anvil Pad + Moving Spindle */}
+        {/* Hardened Carbide Anvil Pad + Brass Collar + Moving Spindle */}
         <mesh
-          position={[-0.105, 0.15, 0]}
+          position={[-0.114, 0.15, 0]}
+          rotation={[0, 0, Math.PI / 2]}
+          material={materials.brassMat}
+        >
+          <cylinderGeometry args={[0.011, 0.011, 0.012, 20]} />
+        </mesh>
+        <mesh
+          position={[-0.102, 0.15, 0]}
           rotation={[0, 0, Math.PI / 2]}
           material={materials.darkFrameMat}
         >
@@ -771,7 +852,7 @@ export function CalibrationBenchHero({
           <cylinderGeometry args={[0.0155, 0.0155, 0.095, 28]} />
         </mesh>
 
-        {/* Diamond-Knurled Rotating Thimble & Ratchet Cap */}
+        {/* Diamond-Knurled Rotating Thimble, Ratchet Cap & BNC Strain-Relief Boot */}
         <mesh
           ref={thimbleRef}
           position={[0.185, 0.15, 0]}
@@ -779,6 +860,9 @@ export function CalibrationBenchHero({
           material={materials.knurledChromeMat}
           castShadow
         />
+        <mesh position={[0.312, 0.15, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.rubberMat} castShadow>
+          <cylinderGeometry args={[0.008, 0.012, 0.026, 16]} />
+        </mesh>
 
         {/* Micrometer Spindle Lock Lever */}
         <mesh position={[0.135, 0.198, 0.016]} rotation={[0, 0, 0.25]} material={materials.darkFrameMat}>
@@ -791,11 +875,21 @@ export function CalibrationBenchHero({
           <mesh position={[0, 0, 0.024]} geometry={geometries.ringFaceGeo} material={materials.ringFaceMat} />
         </group>
 
-        {/* Integrated Digital Micrometer Readout Pod with Live Reading LCD */}
-        <mesh position={[-0.01, 0.246, 0.012]} geometry={geometries.podHousingGeo} material={materials.darkFrameMat} castShadow />
-        <mesh position={[-0.01, 0.246, 0.029]} material={materials.podScreenMat}>
-          <planeGeometry args={[0.092, 0.042]} />
-        </mesh>
+        {/* Integrated Digital Micrometer Readout Pod with Machined Bezel, Tactile Buttons & Glass Cover */}
+        <group position={[-0.01, 0.248, 0.012]}>
+          <mesh geometry={geometries.podHousingGeo} material={materials.darkFrameMat} castShadow />
+          <mesh position={[0, 0.004, 0.0175]} material={materials.podScreenMat}>
+            <planeGeometry args={[0.104, 0.046]} />
+          </mesh>
+          <mesh position={[0, 0.004, 0.0185]} material={materials.dialCrystalMat}>
+            <planeGeometry args={[0.106, 0.048]} />
+          </mesh>
+          {[-0.032, 0, 0.032].map((bx, idx) => (
+            <mesh key={idx} position={[bx, -0.026, 0.0175]} material={idx === 1 ? materials.brassMat : materials.satinChromeMat}>
+              <boxGeometry args={[0.018, 0.005, 0.004]} />
+            </mesh>
+          ))}
+        </group>
 
         {mountCalCard && (
           <SpatialAnnotation
