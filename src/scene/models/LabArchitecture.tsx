@@ -24,6 +24,7 @@ import {
   createWoodGrainTextures,
 } from '../textures';
 import {
+  applyArchitecturalSurfaceShader,
   applyCastWrinkleMetalShader,
   applyDiabaseGraniteShader,
   applyEpoxyFloorShader,
@@ -85,7 +86,7 @@ export function LabArchitecture({
         maxAnisotropy
       ),
       metal: createBrushedMetalTextures(maxAnisotropy),
-      enamel: createPaintedEnamelTextures('#f2f4f1', maxAnisotropy),
+      enamel: createPaintedEnamelTextures('#dce2df', maxAnisotropy),
       rubber: createRubberTextures(maxAnisotropy),
       oak: createWoodGrainTextures(maxAnisotropy, 'oak'),
       walnut: createWoodGrainTextures(maxAnisotropy, 'walnut'),
@@ -209,18 +210,39 @@ export function LabArchitecture({
 
     const probePts = [
       new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.056, 0.0),
+      new THREE.Vector2(0.062, 0.0),
+      new THREE.Vector2(0.062, -0.04),
+      new THREE.Vector2(0.056, -0.045),
       new THREE.Vector2(0.056, -0.14),
-      new THREE.Vector2(0.036, -0.17),
+      new THREE.Vector2(0.048, -0.15),
+      new THREE.Vector2(0.048, -0.19),
+      new THREE.Vector2(0.036, -0.21),
       new THREE.Vector2(0.036, -0.34),
-      new THREE.Vector2(0.044, -0.36),
-      new THREE.Vector2(0.044, -0.43),
-      new THREE.Vector2(0.022, -0.46),
-      new THREE.Vector2(0.008, -0.49),
-      new THREE.Vector2(0.008, -0.59),
+      new THREE.Vector2(0.046, -0.355),
+      new THREE.Vector2(0.046, -0.43),
+      new THREE.Vector2(0.024, -0.46),
+      new THREE.Vector2(0.011, -0.485),
+      new THREE.Vector2(0.007, -0.59),
       new THREE.Vector2(0.0, -0.59),
     ];
-    const probeGeo = new THREE.LatheGeometry(probePts, 24);
+    const probeGeo = new THREE.LatheGeometry(probePts, 44);
+
+    // Curved Machined Turbine Impeller Blade for CMM-03 Rotary Fixture
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(0, 0);
+    bladeShape.quadraticCurveTo(0.048, 0.018, 0.092, 0.01);
+    bladeShape.lineTo(0.092, -0.004);
+    bladeShape.quadraticCurveTo(0.048, 0.004, 0, -0.012);
+    bladeShape.closePath();
+    const impellerBladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+      depth: 0.046,
+      bevelEnabled: true,
+      bevelThickness: 0.0025,
+      bevelSize: 0.0025,
+      bevelSegments: 2,
+    });
+    impellerBladeGeo.rotateX(Math.PI / 2);
+    impellerBladeGeo.translate(-0.045, 0.023, 0);
 
     const bellowsPts: THREE.Vector2[] = [new THREE.Vector2(0.0, 0.0)];
     for (let i = 0; i < 10; i++) {
@@ -230,7 +252,7 @@ export function LabArchitecture({
     }
     bellowsPts.push(new THREE.Vector2(0.058, 0.45));
     bellowsPts.push(new THREE.Vector2(0.0, 0.45));
-    const wayBellowsGeo = new THREE.LatheGeometry(bellowsPts, 4);
+    const wayBellowsGeo = new THREE.LatheGeometry(bellowsPts, 12);
     wayBellowsGeo.rotateZ(Math.PI / 2);
 
     const frlPts = [
@@ -293,6 +315,7 @@ export function LabArchitecture({
       dragChainGeo,
       isolationFootGeo,
       probeGeo,
+      impellerBladeGeo,
       wayBellowsGeo,
       frlGeo,
       hvacDuctGeo,
@@ -355,13 +378,15 @@ export function LabArchitecture({
     });
 
     const ceilingMat = new THREE.MeshStandardMaterial({
+      color: '#dfe4e2',
       map: textures.ceiling.map,
       roughnessMap: textures.ceiling.roughnessMap,
       normalMap: textures.ceiling.normalMap,
       normalScale: new THREE.Vector2(0.7, 0.7),
-      roughness: 0.88,
+      roughness: 0.9,
       metalness: 0.04,
     });
+    applyArchitecturalSurfaceShader(ceilingMat);
 
     const darkAnodizedMat = new THREE.MeshPhysicalMaterial({
       color: '#2d353e',
@@ -1492,16 +1517,20 @@ export function LabArchitecture({
             <boxGeometry args={[0.62, 0.03, 0.62]} />
           </mesh>
           <mesh material={materials.brushedSteelMat} castShadow>
-            <cylinderGeometry args={[0.21, 0.23, 0.08, 32]} />
+            <cylinderGeometry args={[0.21, 0.23, 0.08, 36]} />
+          </mesh>
+          <mesh position={[0, 0.055, 0]} material={materials.darkAnodizedMat} castShadow>
+            <cylinderGeometry args={[0.075, 0.095, 0.06, 28]} />
+          </mesh>
+          <mesh position={[0, 0.09, 0]} material={materials.brushedSteelMat} castShadow>
+            <cylinderGeometry args={[0.032, 0.032, 0.024, 6]} />
           </mesh>
           <instancedMesh
             ref={impellerVanesRef}
-            args={[undefined, materials.brushedSteelMat, 9]}
+            args={[geometries.impellerBladeGeo, materials.brushedSteelMat, 9]}
             position={[0, 0.055, 0]}
             castShadow
-          >
-            <boxGeometry args={[0.09, 0.04, 0.018]} />
-          </instancedMesh>
+          />
         </group>
         {mountCmmTag && (
           <SpatialAnnotation

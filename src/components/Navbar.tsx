@@ -25,7 +25,7 @@ export function Navbar({
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 h-14 border-b border-[#DDE1DC] bg-[#FFFFFF] text-[#202521] transition-opacity duration-300 ${
+      className={`retrace-liquid-glass-bar fixed top-0 left-0 right-0 z-40 h-14 text-[#1E2524] transition-opacity duration-300 ${
         isRevealing ? 'opacity-95' : 'opacity-100'
       }`}
     >

@@ -110,13 +110,13 @@ export function CalibrationBenchHero({
     cShape.closePath();
 
     const cFrameGeo = new THREE.ExtrudeGeometry(cShape, {
-      depth: 0.026,
+      depth: 0.034,
       bevelEnabled: true,
-      bevelThickness: 0.005,
-      bevelSize: 0.005,
-      bevelSegments: 3,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
+      bevelSegments: 5,
     });
-    cFrameGeo.translate(0, 0, -0.013);
+    cFrameGeo.translate(0, 0, -0.017);
 
     // Forged C-frame recessed web pocket (adds realistic depth to satin-chrome drop forging)
     const pocketShape = new THREE.Shape();
@@ -129,23 +129,35 @@ export function CalibrationBenchHero({
     pocketShape.closePath();
 
     const cFramePocketGeo = new THREE.ExtrudeGeometry(pocketShape, {
-      depth: 0.032,
-      bevelEnabled: false,
+      depth: 0.039,
+      bevelEnabled: true,
+      bevelThickness: 0.0015,
+      bevelSize: 0.0015,
+      bevelSegments: 2,
     });
-    cFramePocketGeo.translate(0, 0, -0.016);
+    cFramePocketGeo.translate(0, 0, -0.0195);
 
-    // 2. LatheGeometry Precision Micrometer Rotating Thimble & Ratchet Stop
+    // 2. High-detail LatheGeometry Precision Micrometer Rotating Thimble & Ratchet Stop with circumferential grooves
     const thimblePts = [
       new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.022, 0.0),
-      new THREE.Vector2(0.022, 0.068),
-      new THREE.Vector2(0.017, 0.075),
-      new THREE.Vector2(0.017, 0.105),
-      new THREE.Vector2(0.013, 0.112),
-      new THREE.Vector2(0.013, 0.128),
-      new THREE.Vector2(0.0, 0.128),
+      new THREE.Vector2(0.023, 0.0),
+      new THREE.Vector2(0.024, 0.005),
+      new THREE.Vector2(0.0215, 0.01),
+      new THREE.Vector2(0.0235, 0.014),
+      new THREE.Vector2(0.0235, 0.058),
+      new THREE.Vector2(0.0205, 0.062),
+      new THREE.Vector2(0.023, 0.066),
+      new THREE.Vector2(0.0175, 0.075),
+      new THREE.Vector2(0.0175, 0.088),
+      new THREE.Vector2(0.0155, 0.091),
+      new THREE.Vector2(0.0175, 0.094),
+      new THREE.Vector2(0.0175, 0.106),
+      new THREE.Vector2(0.0135, 0.113),
+      new THREE.Vector2(0.0135, 0.126),
+      new THREE.Vector2(0.010, 0.132),
+      new THREE.Vector2(0.0, 0.132),
     ];
-    const thimbleGeo = new THREE.LatheGeometry(thimblePts, 32);
+    const thimbleGeo = new THREE.LatheGeometry(thimblePts, 48);
     thimbleGeo.rotateZ(-Math.PI / 2);
 
     // 3. Cast-iron Tilting Micrometer Stand Jaw Profile
@@ -164,26 +176,30 @@ export function CalibrationBenchHero({
       bevelEnabled: true,
       bevelThickness: 0.004,
       bevelSize: 0.004,
-      bevelSegments: 2,
+      bevelSegments: 3,
     });
     standGeo.translate(0, 0, -0.055);
 
-    // 4. Master Grade 0 Ring Gauge with Chamfered Groove
-    const ringShape = new THREE.Shape();
-    ringShape.absarc(0, 0, 0.058, 0, Math.PI * 2, false);
-    const hole = new THREE.Path();
-    hole.absarc(0, 0, 0.032, 0, Math.PI * 2, true);
-    ringShape.holes.push(hole);
-    const masterRingGeo = new THREE.ExtrudeGeometry(ringShape, {
-      depth: 0.044,
-      bevelEnabled: true,
-      bevelThickness: 0.0035,
-      bevelSize: 0.0035,
-      bevelSegments: 3,
-    });
-    masterRingGeo.translate(0, 0, -0.022);
+    // 4. Precision Machined Master Grade 0 Ring Gauge (LatheGeometry with inner/outer chamfers & grip groove)
+    const ringPts = [
+      new THREE.Vector2(0.032, -0.022),
+      new THREE.Vector2(0.0345, -0.024),
+      new THREE.Vector2(0.0555, -0.024),
+      new THREE.Vector2(0.0585, -0.021),
+      new THREE.Vector2(0.0585, -0.006),
+      new THREE.Vector2(0.0562, -0.003),
+      new THREE.Vector2(0.0562, 0.003),
+      new THREE.Vector2(0.0585, 0.006),
+      new THREE.Vector2(0.0585, 0.021),
+      new THREE.Vector2(0.0555, 0.024),
+      new THREE.Vector2(0.0345, 0.024),
+      new THREE.Vector2(0.032, 0.022),
+      new THREE.Vector2(0.032, -0.022),
+    ];
+    const masterRingGeo = new THREE.LatheGeometry(ringPts, 48);
+    masterRingGeo.rotateX(Math.PI / 2);
 
-    const ringFaceGeo = new THREE.RingGeometry(0.0325, 0.055, 36);
+    const ringFaceGeo = new THREE.RingGeometry(0.0335, 0.055, 48);
 
     // 5. Pneumatic Vibration Isolation Table Leg with Double Bellows + Leveling Pad
     const legPts = [
@@ -721,8 +737,24 @@ export function CalibrationBenchHero({
           />
         ))}
 
-        {/* Welded Sub-Frame Cross-Bracing + Lower Shelf + Aluminum Instrument Flight Case */}
+        {/* Welded Sub-Frame Cross-Bracing, Front Drawer & Aluminum Instrument Flight Case */}
         <mesh position={[0, 0.68, 0]} geometry={geometries.subFrameGeo} material={materials.darkFrameMat} castShadow receiveShadow />
+        {/* Under-bench Front Instrument Drawer + Recessed Brushed Pull */}
+        <group position={[0.42, 0.68, 0.53]}>
+          <mesh material={materials.castWrinkleMat} castShadow>
+            <boxGeometry args={[0.76, 0.11, 0.03]} />
+          </mesh>
+          <mesh position={[0, 0.015, 0.022]} material={materials.satinChromeMat}>
+            <boxGeometry args={[0.24, 0.014, 0.018]} />
+          </mesh>
+        </group>
+        {/* Structural Horizontal Side Cross-Tie Rails */}
+        <mesh position={[-1.08, 0.28, 0]} material={materials.darkFrameMat} castShadow>
+          <boxGeometry args={[0.045, 0.045, 0.92]} />
+        </mesh>
+        <mesh position={[1.08, 0.28, 0]} material={materials.darkFrameMat} castShadow>
+          <boxGeometry args={[0.045, 0.045, 0.92]} />
+        </mesh>
         <mesh position={[0, 0.24, 0]} material={materials.darkFrameMat} castShadow receiveShadow>
           <boxGeometry args={[2.22, 0.035, 0.94]} />
         </mesh>
@@ -730,6 +762,20 @@ export function CalibrationBenchHero({
           <mesh geometry={geometries.flightCaseGeo} material={materials.flightCaseMat} castShadow receiveShadow />
           <mesh position={[0, 0.01, 0]} material={materials.darkFrameMat}>
             <boxGeometry args={[0.57, 0.022, 0.43]} />
+          </mesh>
+          {/* Corner Aluminum Reinforcement Extrusions + Carry Handle */}
+          {[
+            [-0.275, -0.205],
+            [0.275, -0.205],
+            [-0.275, 0.205],
+            [0.275, 0.205],
+          ].map(([cx, cz], idx) => (
+            <mesh key={idx} position={[cx, 0, cz]} material={materials.satinChromeMat}>
+              <boxGeometry args={[0.036, 0.184, 0.036]} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.01, 0.228]} material={materials.rubberMat}>
+            <boxGeometry args={[0.14, 0.026, 0.024]} />
           </mesh>
           {[-0.16, 0.16].map((lx, idx) => (
             <mesh key={idx} position={[lx, 0.02, 0.215]} material={materials.satinChromeMat}>
@@ -756,20 +802,26 @@ export function CalibrationBenchHero({
         <cylinderGeometry args={[0.0045, 0.0045, 0.006, 10]} />
       </instancedMesh>
 
-      {/* Left Reference Granite Blocks & Stepped Stainless Master Ring Gauges (Bay 02) */}
+      {/* Left Reference Granite Blocks & Stacked Stainless Master Ring Gauges (Bay 02) */}
       <group position={[-0.29, 0.92, -5.66]}>
-        <mesh position={[0, 0.045, 0]} material={materials.graniteMat} castShadow receiveShadow>
-          <boxGeometry args={[0.09, 0.09, 0.085]} />
+        <mesh position={[0, 0.048, 0]} material={materials.graniteMat} castShadow receiveShadow>
+          <boxGeometry args={[0.095, 0.096, 0.09]} />
         </mesh>
-        <mesh position={[-0.08, 0.032, 0.02]} material={materials.graniteMat} castShadow receiveShadow>
-          <boxGeometry args={[0.064, 0.064, 0.064]} />
+        <mesh position={[0, 0.097, 0]} material={materials.satinChromeMat}>
+          <boxGeometry args={[0.072, 0.004, 0.068]} />
         </mesh>
-        <mesh position={[-0.175, 0.024, 0.05]} material={materials.satinChromeMat} castShadow>
-          <cylinderGeometry args={[0.038, 0.038, 0.048, 28]} />
+        <mesh position={[-0.088, 0.034, 0.02]} material={materials.graniteMat} castShadow receiveShadow>
+          <boxGeometry args={[0.068, 0.068, 0.068]} />
         </mesh>
-        <mesh position={[-0.175, 0.049, 0.05]} material={materials.darkFrameMat}>
-          <cylinderGeometry args={[0.022, 0.022, 0.004, 24]} />
-        </mesh>
+        {/* Stacked Stainless Master Ring Gauges */}
+        <group position={[-0.185, 0.026, 0.05]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.satinChromeMat} castShadow>
+            <torusGeometry args={[0.03, 0.013, 18, 36]} />
+          </mesh>
+          <mesh position={[0, 0.024, 0]} rotation={[Math.PI / 2, 0, 0]} material={materials.satinChromeMat} castShadow>
+            <torusGeometry args={[0.028, 0.011, 18, 36]} />
+          </mesh>
+        </group>
       </group>
 
       {/* HERO INSTRUMENT: CAL-014 Digital Bore Micrometer Assembly */}
@@ -875,17 +927,32 @@ export function CalibrationBenchHero({
           <mesh position={[0, 0, 0.024]} geometry={geometries.ringFaceGeo} material={materials.ringFaceMat} />
         </group>
 
-        {/* Integrated Digital Micrometer Readout Pod with Machined Bezel, Tactile Buttons & Glass Cover */}
-        <group position={[-0.01, 0.248, 0.012]}>
+        {/* Integrated Digital Micrometer Readout Pod with Recessed Bezel, Corner Micro-Screws, Tactile Buttons & Glass Lens */}
+        <group position={[-0.01, 0.252, 0.012]}>
           <mesh geometry={geometries.podHousingGeo} material={materials.darkFrameMat} castShadow />
-          <mesh position={[0, 0.004, 0.0175]} material={materials.podScreenMat}>
+          {/* Inner Recessed Display Bezel Frame */}
+          <mesh position={[0, 0.004, 0.0155]} material={materials.castWrinkleMat}>
+            <boxGeometry args={[0.114, 0.054, 0.006]} />
+          </mesh>
+          <mesh position={[0, 0.004, 0.019]} material={materials.podScreenMat}>
+            <planeGeometry args={[0.102, 0.044]} />
+          </mesh>
+          <mesh position={[0, 0.004, 0.02]} material={materials.dialCrystalMat}>
             <planeGeometry args={[0.104, 0.046]} />
           </mesh>
-          <mesh position={[0, 0.004, 0.0185]} material={materials.dialCrystalMat}>
-            <planeGeometry args={[0.106, 0.048]} />
-          </mesh>
+          {/* 4 Corner Bezel Micro-Screws */}
+          {[
+            [-0.054, 0.025],
+            [0.054, 0.025],
+            [-0.054, -0.022],
+            [0.054, -0.022],
+          ].map(([sx, sy], idx) => (
+            <mesh key={idx} position={[sx, sy, 0.018]} rotation={[Math.PI / 2, 0, 0]} material={materials.satinChromeMat}>
+              <cylinderGeometry args={[0.0024, 0.0024, 0.003, 10]} />
+            </mesh>
+          ))}
           {[-0.032, 0, 0.032].map((bx, idx) => (
-            <mesh key={idx} position={[bx, -0.026, 0.0175]} material={idx === 1 ? materials.brassMat : materials.satinChromeMat}>
+            <mesh key={idx} position={[bx, -0.026, 0.0185]} material={idx === 1 ? materials.brassMat : materials.satinChromeMat}>
               <boxGeometry args={[0.018, 0.005, 0.004]} />
             </mesh>
           ))}

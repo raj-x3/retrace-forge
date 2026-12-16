@@ -550,11 +550,26 @@ export function HistoricalTraceBay({
             <mesh position={[0, 0.075, 0]} material={materials.steelMat} castShadow>
               <boxGeometry args={[0.044, 0.05, 0.044]} />
             </mesh>
+            <mesh position={[0, 0.098, 0]} material={materials.darkFrameMat}>
+              <boxGeometry args={[0.068, 0.01, 0.068]} />
+            </mesh>
             <mesh position={[0, 0.47, 0]} material={materials.darkFrameMat} castShadow receiveShadow>
               <boxGeometry args={[0.045, 0.74, 0.045]} />
             </mesh>
+            <mesh position={[0, 0.81, 0]} material={materials.steelMat}>
+              <boxGeometry args={[0.064, 0.064, 0.064]} />
+            </mesh>
           </group>
         ))}
+        {/* Under-Deck Tool Drawer & Aluminum Pull */}
+        <group position={[0, 0.77, d / 2 - 0.08]}>
+          <mesh material={materials.castWrinkleMat} castShadow>
+            <boxGeometry args={[w * 0.56, 0.085, 0.14]} />
+          </mesh>
+          <mesh position={[0, 0.01, 0.076]} material={materials.steelMat}>
+            <boxGeometry args={[0.16, 0.012, 0.014]} />
+          </mesh>
+        </group>
         <mesh position={[0, 0.24, 0]} material={materials.darkFrameMat} castShadow receiveShadow>
           <boxGeometry args={[w - 0.04, 0.035, d - 0.04]} />
         </mesh>

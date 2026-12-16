@@ -434,7 +434,7 @@ export function RetraceWorldCanvas({
           antialias: !isSoftwareGl,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.96,
+          toneMappingExposure: 0.85,
         }}
         onCreated={({ gl }) => {
           gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -452,15 +452,15 @@ export function RetraceWorldCanvas({
           canvas.addEventListener('webglcontextrestored', handleRestored, false);
         }}
       >
-        <color attach="background" args={['#DCE3E7']} />
-        <fog attach="fog" args={['#DCE3E7', 28, 86]} />
+        <color attach="background" args={['#CFD8DD']} />
+        <fog attach="fog" args={['#CFD8DD', 28, 86]} />
 
-        <hemisphereLight args={['#EEF4F9', '#BCC3C8', 0.65]} />
+        <hemisphereLight args={['#D8E2E8', '#939CA3', 0.5]} />
 
         <directionalLight
           position={[-16, 14, 18]}
-          intensity={2.75}
-          color="#FFF7EA"
+          intensity={2.2}
+          color="#FAF1E4"
           castShadow={!isSoftwareGl}
           shadow-mapSize={[2048, 2048]}
           shadow-camera-near={1}
@@ -549,12 +549,12 @@ export function RetraceWorldCanvas({
 
         {!isSoftwareGl && (
           <EffectComposer multisampling={0}>
-            <N8AO aoRadius={0.72} intensity={1.05} distanceFalloff={0.85} />
+            <N8AO aoRadius={0.78} intensity={1.25} distanceFalloff={0.85} />
             <Bloom
-              luminanceThreshold={1.45}
+              luminanceThreshold={1.55}
               mipmapBlur
-              intensity={0.09}
-              radius={0.35}
+              intensity={0.07}
+              radius={0.32}
             />
             <Vignette eskil={false} offset={0.24} darkness={0.14} />
             <Noise opacity={0.01} />

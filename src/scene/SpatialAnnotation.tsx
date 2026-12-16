@@ -83,16 +83,11 @@ export function SpatialAnnotation({
           />
         </svg>
 
-        {/* Unboxed architectural instrumentation spec sheet */}
+        {/* Liquid Glass architectural instrumentation spec card */}
         <div
-          className={`absolute bottom-[30px] min-w-[264px] whitespace-nowrap py-1 ${
-            isLeft ? 'right-[64px] pr-2.5 pl-6 text-right' : 'left-[64px] pl-2.5 pr-6 text-left'
+          className={`retrace-liquid-glass absolute bottom-[30px] min-w-[264px] whitespace-nowrap rounded-[8px] px-3.5 py-2.5 ${
+            isLeft ? 'right-[64px] text-right' : 'left-[64px] text-left'
           }`}
-          style={{
-            background: isLeft
-              ? 'linear-gradient(270deg, rgba(247,247,244,0.88) 0%, rgba(247,247,244,0.74) 76%, rgba(247,247,244,0) 100%)'
-              : 'linear-gradient(90deg, rgba(247,247,244,0.88) 0%, rgba(247,247,244,0.74) 76%, rgba(247,247,244,0) 100%)',
-          }}
         >
           <div
             className={`font-mono-tabular text-[10px] font-medium tracking-[0.16em] uppercase ${TONE_CLASS[identifierTone]}`}

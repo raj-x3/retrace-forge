@@ -149,9 +149,18 @@ export function applyMachinedMetalShader(
         '#include <roughnessmap_fragment>',
         /* glsl */ `
         #include <roughnessmap_fragment>
-        float latheBands = sin(vLabLocalPos.y * ${grooveFrequency.toFixed(1)} + vLabLocalPos.x * ${(grooveFrequency * 0.65).toFixed(1)}) * 0.5 + 0.5;
-        float microNoise = valueNoise2D(vLabLocalPos.xy * 64.0 + vLabLocalPos.z * 32.0);
-        roughnessFactor = clamp(roughnessFactor + (latheBands - 0.5) * 0.08 + (microNoise - 0.5) * 0.06, 0.08, 0.65);
+        float fineBrush = valueNoise2D(vec2(vLabWorldPos.x * 160.0 + vLabWorldPos.z * 160.0, vLabWorldPos.y * 28.0));
+        float microGrain = valueNoise2D(vLabWorldPos.xz * ${Math.round(grooveFrequency * 0.6).toFixed(1)} + vLabWorldPos.y * 42.0);
+        roughnessFactor = clamp(roughnessFactor + (fineBrush - 0.5) * 0.05 + (microGrain - 0.5) * 0.04, 0.08, 0.62);
+        `
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        /* glsl */ `
+        #include <dithering_fragment>
+        vec3 viewDir = normalize(vViewPosition);
+        float fresnel = pow(1.0 - clamp(dot(normalize(normal), viewDir), 0.0, 1.0), 3.2);
+        gl_FragColor.rgb += vec3(0.05, 0.06, 0.07) * fresnel;
         `
       );
   };
@@ -270,18 +279,49 @@ export function applyCastWrinkleMetalShader(material: THREE.MeshStandardMaterial
         '#include <color_fragment>',
         /* glsl */ `
         #include <color_fragment>
-        float pebble = valueNoise2D(vLabLocalPos.xy * 195.0 + vLabLocalPos.z * 195.0);
-        float glint = smoothstep(0.86, 0.99, hash21(floor(vLabLocalPos.xy * 360.0 + vLabLocalPos.z * 360.0)));
-        diffuseColor.rgb *= mix(0.84, 1.12, pebble);
-        diffuseColor.rgb += vec3(0.035, 0.04, 0.048) * glint;
+        float pebble = valueNoise2D(vLabWorldPos.xz * 240.0 + vec2(vLabWorldPos.y * 170.0, -vLabWorldPos.y * 130.0));
+        float glint = smoothstep(0.90, 0.99, hash21(floor(vLabWorldPos.xz * 320.0 + vLabWorldPos.y * 210.0)));
+        diffuseColor.rgb *= mix(0.92, 1.08, pebble);
+        diffuseColor.rgb += vec3(0.025, 0.028, 0.032) * glint;
         `
       )
       .replace(
         '#include <roughnessmap_fragment>',
         /* glsl */ `
         #include <roughnessmap_fragment>
-        float microRough = valueNoise2D(vLabLocalPos.xz * 210.0 + vLabLocalPos.y * 140.0);
-        roughnessFactor = clamp(roughnessFactor + (microRough - 0.5) * 0.16, 0.28, 0.78);
+        float microRough = valueNoise2D(vLabWorldPos.xz * 220.0 + vLabWorldPos.y * 160.0);
+        roughnessFactor = clamp(roughnessFactor + (microRough - 0.5) * 0.12, 0.34, 0.78);
+        `
+      );
+  };
+  material.needsUpdate = true;
+}
+
+/**
+ * Subtle architectural plaster/panel micro-variation and height-based ambient shading
+ * to eliminate flat bright-white surfaces.
+ */
+export function applyArchitecturalSurfaceShader(material: THREE.MeshStandardMaterial) {
+  material.customProgramCacheKey = () => 'retrace-arch-surface-v1';
+  material.onBeforeCompile = (shader) => {
+    injectWorldPosVertex(shader);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        /* glsl */ `
+        #include <common>
+        varying vec3 vLabWorldPos;
+        varying vec3 vLabLocalPos;
+        ${GLSL_NOISE_HELPERS}
+        `
+      )
+      .replace(
+        '#include <color_fragment>',
+        /* glsl */ `
+        #include <color_fragment>
+        float macroTone = valueNoise2D(vLabWorldPos.xz * 0.55 + vLabWorldPos.y * 0.35);
+        float heightAo = smoothstep(-0.2, 2.4, vLabWorldPos.y);
+        diffuseColor.rgb *= mix(0.88, 1.0, heightAo) * mix(0.95, 1.03, macroTone);
         `
       );
   };

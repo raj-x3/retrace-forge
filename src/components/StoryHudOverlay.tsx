@@ -45,19 +45,19 @@ export function StoryHudOverlay({
       style={{ opacity: hudFade }}
       className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between pt-20 pb-5 px-6 md:px-12"
     >
-      {/* Subtle non-boxed gradient legibility veil behind the left editorial column */}
+      {/* Minimal transparent scrim only for text contrast without milky haze */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-y-0 left-0 w-[min(740px,88vw)]"
+        className="pointer-events-none fixed inset-y-0 left-0 w-[min(620px,80vw)]"
         style={{
           background:
-            'linear-gradient(90deg, rgba(247,247,244,0.88) 0%, rgba(247,247,244,0.62) 56%, rgba(247,247,244,0) 100%)',
+            'linear-gradient(90deg, rgba(215,224,226,0.18) 0%, rgba(215,224,226,0.06) 55%, rgba(215,224,226,0) 100%)',
         }}
       />
 
-      {/* Editorial Typography Overlay — directly integrated over negative space */}
-      <div className="relative z-10 max-w-[660px] pt-2 md:pt-6">
-        <div className="font-mono-tabular text-[11px] font-medium tracking-[0.15em] uppercase text-[#515A55]">
+      {/* Liquid Glass Editorial Narrative Card */}
+      <div className="retrace-liquid-glass relative z-10 mt-2 max-w-[600px] rounded-[12px] p-5 sm:p-7 md:mt-4">
+        <div className="font-mono-tabular text-[11px] font-medium tracking-[0.15em] uppercase text-[#4B5550]">
           {isHeroOpening
             ? '00 / OVERVIEW'
             : `${activeChapter.index} — ${activeChapter.label.toUpperCase()}`}
@@ -65,10 +65,10 @@ export function StoryHudOverlay({
 
         <h1
           key={activeChapter.id}
-          className={`font-display mt-3.5 font-semibold text-[#202521] [text-wrap:balance] transition-opacity duration-200 motion-reduce:transition-none ${
+          className={`font-display mt-3 font-semibold text-[#1E2524] [text-wrap:balance] transition-opacity duration-200 motion-reduce:transition-none ${
             isHeroOpening
-              ? 'max-w-[640px] text-[clamp(34px,7.8vw,44px)] md:text-[clamp(44px,4.2vw,68px)] leading-[1.05] tracking-[-0.03em]'
-              : 'max-w-[540px] text-[clamp(28px,6vw,36px)] md:text-[clamp(36px,3vw,48px)] leading-[1.08] tracking-[-0.025em]'
+              ? 'max-w-[540px] text-[clamp(30px,6.8vw,40px)] md:text-[clamp(38px,3.6vw,54px)] leading-[1.06] tracking-[-0.03em]'
+              : 'max-w-[500px] text-[clamp(26px,5.6vw,34px)] md:text-[clamp(32px,2.8vw,44px)] leading-[1.08] tracking-[-0.025em]'
           }`}
         >
           {isHeroOpening ? (
@@ -77,38 +77,38 @@ export function StoryHudOverlay({
               <br />
               understand what it may
               <br />
-              have affected.
+              <span className="text-[#315B72]">have affected.</span>
             </>
           ) : (
             activeChapter.title
           )}
         </h1>
 
-        <p className="mt-5 max-w-[460px] text-[16px] md:text-[18.5px] leading-[1.55] text-[#3B433E]">
+        <p className="mt-4 max-w-[440px] text-[15px] md:text-[17px] leading-[1.55] text-[#353E3A]">
           {activeChapter.subtitle}
         </p>
 
         {isHeroOpening && (
-          <div className="pointer-events-auto mt-7 flex flex-col items-start gap-2.5">
+          <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => onNavigateLab(0.27)}
-              className="group inline-flex items-center gap-2.5 text-sm font-semibold text-[#202521] cursor-pointer transition-[color,transform] duration-150 active:scale-[0.97] hover:text-[#315B72] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315B72]"
+              className="group inline-flex items-center gap-2 rounded-[6px] bg-[#24323A] px-4 py-2 text-xs font-semibold text-[#F2F5F4] cursor-pointer transition-[background-color,transform] duration-150 active:scale-[0.97] hover:bg-[#315B72] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315B72]"
             >
               <span>Explore ReTRACE</span>
               <ArrowRight
-                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </button>
             <button
               type="button"
               onClick={onLaunchApp}
-              className="group inline-flex items-center gap-2.5 text-sm font-medium text-[#515A55] cursor-pointer transition-[color,transform] duration-150 active:scale-[0.97] hover:text-[#315B72] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315B72]"
+              className="group inline-flex items-center gap-2 rounded-[6px] border border-[#202521]/18 bg-[#FFFFFF]/45 px-3.5 py-2 text-xs font-medium text-[#24323A] cursor-pointer transition-[background-color,color,transform] duration-150 active:scale-[0.97] hover:bg-[#FFFFFF]/70 hover:text-[#315B72] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315B72]"
             >
               <span>See the investigation</span>
               <ArrowRight
-                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </button>
@@ -117,7 +117,7 @@ export function StoryHudOverlay({
       </div>
 
       {/* Minimal Bottom Progress & Section Identifier Rail */}
-      <div className="pointer-events-auto relative z-10 flex w-full items-center gap-5">
+      <div className="retrace-liquid-glass pointer-events-auto relative z-10 flex w-full items-center gap-5 rounded-[8px] px-4 py-2.5">
         <span className="font-mono-tabular text-[11px] font-medium tracking-[0.12em] uppercase text-[#202521] whitespace-nowrap shrink-0">
           {activeChapter.index} — {activeChapter.label}
         </span>

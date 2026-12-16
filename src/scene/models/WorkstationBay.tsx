@@ -29,9 +29,13 @@ export function WorkstationBay({
   const chairCastersRef = useRef<THREE.InstancedMesh>(null);
 
   const textures = useMemo(() => {
+    const walnut = createWoodGrainTextures(maxAnisotropy, 'walnut');
+    walnut.map.repeat.set(2, 1);
+    walnut.roughnessMap.repeat.set(2, 1);
+    walnut.normalMap.repeat.set(2, 1);
     return {
       metal: createBrushedMetalTextures(maxAnisotropy),
-      walnut: createWoodGrainTextures(maxAnisotropy, 'walnut'),
+      walnut,
       fabric: createFabricWeaveTextures(maxAnisotropy),
       chairWeave: createWovenMeshTextures('#343d48', '#475260', maxAnisotropy),
       deskMatWeave: createWovenMeshTextures('#2a3038', '#353d47', maxAnisotropy),
@@ -130,16 +134,17 @@ export function WorkstationBay({
     ];
     const pistonGeo = new THREE.LatheGeometry(pistonPts, 20);
 
-    // 6. Stainless Insulated Coffee Tumbler
+    // 6. Stainless Insulated Coffee Tumbler (high-segment Lathe)
     const tumblerPts = [
       new THREE.Vector2(0.0, 0.0),
       new THREE.Vector2(0.032, 0.0),
-      new THREE.Vector2(0.037, 0.135),
-      new THREE.Vector2(0.038, 0.148),
-      new THREE.Vector2(0.034, 0.162),
-      new THREE.Vector2(0.0, 0.162),
+      new THREE.Vector2(0.037, 0.132),
+      new THREE.Vector2(0.0385, 0.145),
+      new THREE.Vector2(0.036, 0.16),
+      new THREE.Vector2(0.033, 0.164),
+      new THREE.Vector2(0.0, 0.164),
     ];
-    const tumblerGeo = new THREE.LatheGeometry(tumblerPts, 22);
+    const tumblerGeo = new THREE.LatheGeometry(tumblerPts, 36);
 
     // 7. Sculpted architectural desk task lamp arm (positioned cleanly beside monitor)
     const lampArmGeo = new THREE.TubeGeometry(
@@ -393,11 +398,17 @@ export function WorkstationBay({
           </mesh>
         </group>
 
-        {/* Articulated Aluminum Gas-Spring Monitor Arm clamped to rear edge */}
+        {/* Articulated Aluminum Gas-Spring Monitor Arm + VESA Bracket + Under-Desk Cable Tray */}
+        <mesh position={[0, 0.69, -0.34]} material={materials.steelMat} castShadow>
+          <boxGeometry args={[0.92, 0.05, 0.12]} />
+        </mesh>
         <mesh position={[0, 0.76, -0.39]} material={materials.steelMat} castShadow>
           <boxGeometry args={[0.11, 0.04, 0.08]} />
         </mesh>
         <mesh geometry={geometries.monitorArmGeo} material={materials.satinAluminumMat} castShadow />
+        <mesh position={[0, 1.24, -0.042]} material={materials.steelMat} castShadow>
+          <boxGeometry args={[0.14, 0.14, 0.018]} />
+        </mesh>
 
         {/* 32-Inch Engineering Display Monitor + Task Lightbar */}
         <group name="WorkstationMonitorGroup" position={[0, 1.24, 0]}>
@@ -447,8 +458,11 @@ export function WorkstationBay({
           </mesh>
         </group>
 
-        {/* Brushed Stainless Insulated Tumbler */}
+        {/* Brushed Stainless Insulated Tumbler + Dark Sip Lid */}
         <mesh position={[0.48, 0.764, 0.18]} geometry={geometries.tumblerGeo} material={materials.satinAluminumMat} castShadow />
+        <mesh position={[0.48, 0.926, 0.18]} material={materials.steelMat} castShadow>
+          <cylinderGeometry args={[0.037, 0.0385, 0.016, 32]} />
+        </mesh>
 
         {/* Architectural Desk Task Lamp */}
         <mesh position={[0.76, 0.77, -0.22]} material={materials.steelMat} castShadow>
@@ -468,15 +482,32 @@ export function WorkstationBay({
             <planeGeometry args={[0.21, 0.29]} />
           </mesh>
         </group>
+        {/* Detailed Stainless Vernier Caliper with Slider, Thumb Roller & Lock Screw */}
         <group position={[-0.45, 0.768, 0.18]} rotation={[0, -0.45, 0]}>
           <mesh material={materials.satinAluminumMat} castShadow>
-            <boxGeometry args={[0.014, 0.005, 0.22]} />
+            <boxGeometry args={[0.015, 0.005, 0.23]} />
           </mesh>
-          <mesh position={[0.018, 0, -0.08]} material={materials.satinAluminumMat}>
-            <boxGeometry args={[0.042, 0.005, 0.016]} />
+          <mesh position={[0.02, 0, -0.088]} material={materials.satinAluminumMat}>
+            <boxGeometry args={[0.046, 0.005, 0.016]} />
           </mesh>
-          <mesh position={[0.018, 0, -0.02]} material={materials.satinAluminumMat}>
-            <boxGeometry args={[0.042, 0.005, 0.016]} />
+          <mesh position={[-0.012, 0, -0.092]} material={materials.satinAluminumMat}>
+            <boxGeometry args={[0.022, 0.005, 0.01]} />
+          </mesh>
+          {/* Moving Vernier Slider Carriage + Thumb Roller + Lock Screw */}
+          <mesh position={[0.002, 0.002, -0.022]} material={materials.steelMat}>
+            <boxGeometry args={[0.024, 0.008, 0.044]} />
+          </mesh>
+          <mesh position={[0.02, 0, -0.024]} material={materials.satinAluminumMat}>
+            <boxGeometry args={[0.046, 0.005, 0.016]} />
+          </mesh>
+          <mesh position={[-0.012, 0, -0.028]} material={materials.satinAluminumMat}>
+            <boxGeometry args={[0.022, 0.005, 0.01]} />
+          </mesh>
+          <mesh position={[0.014, 0.002, -0.002]} rotation={[0, 0, Math.PI / 2]} material={materials.satinAluminumMat}>
+            <cylinderGeometry args={[0.006, 0.006, 0.005, 14]} />
+          </mesh>
+          <mesh position={[0.002, 0.009, -0.032]} material={materials.satinAluminumMat}>
+            <cylinderGeometry args={[0.0035, 0.0035, 0.008, 12]} />
           </mesh>
         </group>
         <mesh position={[-0.36, 0.768, 0.18]} rotation={[0, 0.28, 0]} geometry={geometries.penGeo} material={materials.satinAluminumMat} castShadow />
