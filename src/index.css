@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+:root {
+  --font-display: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Light Industrial Design Tokens */
+  --bg-primary: #F7F7F4;
+  --bg-secondary: #F0F1ED;
+  --bg-surface: #FFFFFF;
+  --text-primary: #202521;
+  --text-secondary: #515A55;
+  --text-muted: #737D76;
+  --text-disabled: #959D97;
+  --brand-primary: #315B72;
+  --brand-secondary: #54798A;
+  --brand-pale: #EAF1F4;
+  --status-critical: #B83C35;
+  --status-warning: #A96C20;
+  --status-success: #347253;
+  --border-default: #DDE1DC;
+  --border-strong: #C7CEC8;
+}
+
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* React Flow light industrial theme overrides */
+.retrace-flow .react-flow__attribution {
+  display: none;
+}
+
+.retrace-flow .react-flow__controls {
+  box-shadow: 0 1px 2px rgba(32, 37, 33, 0.06);
+  border: 1px solid #C7CEC8;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.retrace-flow .react-flow__controls-button {
+  background: #FFFFFF;
+  border-bottom: 1px solid #DDE1DC;
+  color: #515A55;
+  fill: currentColor;
+}
+
+.retrace-flow .react-flow__controls-button:hover {
+  background: #F0F1ED;
+  color: #202521;
+}
+
+.retrace-flow .react-flow__edge-path {
+  transition: stroke 180ms ease-out, stroke-opacity 200ms ease-out, stroke-width 180ms ease-out;
+}
+
+@keyframes retraceEdgeDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.retrace-edge-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: retraceEdgeDraw 440ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes retraceTabEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.retrace-tab-enter {
+  animation: retraceTabEnter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes retraceInspectorSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.retrace-inspector-swap {
+  animation: retraceInspectorSwap 190ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes retraceTimelineLine {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.retrace-timeline-line {
+  transform-origin: top;
+  animation: retraceTimelineLine 650ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes retraceTimelineItem {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.retrace-timeline-item {
+  animation: retraceTimelineItem 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retrace-edge-draw,
+  .retrace-tab-enter,
+  .retrace-inspector-swap,
+  .retrace-timeline-line,
+  .retrace-timeline-item {
+    animation: none;
+  }
+}

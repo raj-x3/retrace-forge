@@ -1,0 +1,13 @@
+# ReTRACE — 3D Scene & Visual Asset Manifest
+
+The live application renders one continuous, persistent real-time Three.js / React Three Fiber 3D industrial metrology laboratory spanning from the exterior courtyard approach (`0%`), through the glass airlock entrance and calibration bays (`15–70%`), past Bay 03 historical staging fixtures (`70–88%`), and directly onto the MRB workstation monitor (`88–100%`).
+
+> **3D Asset Transparency Notice:** External studio-scanned CAD/BIM `.glb` assets were not provided in this workspace. Rather than loading missing external URLs or leaving gaps, all architectural structures, granite surface plates, CMM-03, `CAL-014` bore micrometer, animated dial gauge, staging hardware, and workstation monitor are currently built from multi-part beveled `ExtrudeGeometry`, `LatheGeometry`, `TubeGeometry`, `InstancedMesh`, and procedural PBR `CanvasTexture` maps. Replace the paths below with production `.glb` CAD/BIM models when deploying final studio assets.
+
+| Asset ID | Target Production `.glb` Path | Scene Zone | Current Procedural Assembly | Missing External Asset Requirement |
+|---|---|---|---|---|
+| `lab-shell` | `public/models/calibration-lab-shell.glb` | Exterior Courtyard, Glass Facade, Cleanroom Hall (`Z = +26 → -18`) | Steel I-beam trusses, instanced curtain mullions, animated sliding airlock glass doors, epoxy floor slab, window bay walls | **Missing scanned/BIM architectural `.glb` shell** |
+| `cmm-bridge` | `public/models/cmm-bridge-gantry.glb` | Bay 01 Secondary CMM Station (`CMM-03`) | Granite base bed, pneumatic dampers, Z-rail columns, ceramic bridge beam, optical probe assembly | **Missing OEM bridge CMM CAD `.glb`** |
+| `cal-014-rig` | `public/models/cal014-bore-micrometer.glb` | Bay 02 Primary Granite Surface Plate (`CAL-014`) | Sculpted C-frame bore micrometer, carbide spindle, animated dial gauge (`+0.018 mm`), live calibration analyzer screen, warning beacon | **Missing studio CAD `.glb` for micrometer & analyzer** |
+| `staging-fixtures` | `public/models/staging-fixtures-pack.glb` | Bay 03 Production Staging (`WO-4812`, `LOT-209A`, `WO-4874`, `TR-9942`) | Turbine housings, 12 manifold sleeves in quarantine tray, optical comparator turret, animated 3D spatial lineage tubes | **Missing aerospace part & optical comparator `.glb` pack** |
+| `workstation-desk` | `public/models/metrology-workstation.glb` | MRB Investigation Terminal (`INV-044`) | Brushed steel & walnut desk, 32-inch beveled display with live CanvasTexture dashboard preview, keyboard, mouse, lab stool | **Missing detailed furniture & engineering monitor `.glb`** |

@@ -1,0 +1,8 @@
+{
+  "name": "Remix ReTRACE",
+  "description": "ReTRACE — Precision Calibration Impact Reconstruction \u0026 Metrology Investigation",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
