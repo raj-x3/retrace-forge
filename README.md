@@ -22,6 +22,24 @@ ReTRACE combines two separated experiences:
 
 ---
 
+## Technology Stack
+
+- **Atlassian Platform**: Atlassian Forge (`nodejs22.x`), `@forge/api`, `@forge/bridge`, `@forge/kvs`, `@forge/resolver`
+- **Frontend & UI**: React 19, TypeScript, Tailwind CSS v4, `@xyflow/react` (interactive lineage graph), Lucide Icons, Sonner
+- **3D Metrology Experience**: Three.js, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, GSAP, Motion
+- **Build & Tooling**: Vite (`vite.forge.config.ts` for Custom UI `build/frontend`), Node.js native test runner (`tsx --test`)
+
+---
+
+## Screenshots
+
+- `[Screenshot Placeholder: 3D Metrology Laboratory & CAL-014 Liquid Glass Callout]`
+- `[Screenshot Placeholder: ReTRACE Investigation Overview & Equipment Registry in Jira]`
+- `[Screenshot Placeholder: Interactive Impact Reconstruction Graph & Human Review Inspector]`
+- `[Screenshot Placeholder: Live Jira Issue Creation & Provenance Linking]`
+
+---
+
 ## Capability Status Matrix
 
 | Capability | Status | Environment Notes |
